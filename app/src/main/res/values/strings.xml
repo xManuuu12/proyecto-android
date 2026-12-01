@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EcoQuiz</string>
+    <string name="login_subtitle">Pon a prueba tus conocimientos sobre reciclaje y hábitos sostenibles</string>
+    <string name="login_google">Continuar con Google</string>
+    <string name="guest_name_hint">O ingresa tu nombre (modo invitado)</string>
+    <string name="login_guest">Jugar como invitado</string>
+    <string name="score">Puntos: %1$d</string>
+    <string name="question_progress">Pregunta %1$d / %2$d</string>
+    <string name="offline_mode_banner">Modo sin conexión: usando preguntas guardadas en Room</string>
+    <string name="result_title">¡Buen trabajo, %1$s!</string>
+    <string name="result_summary">Acertaste %1$d de %2$d preguntas</string>
+    <string name="view_ranking">Ver Ranking</string>
+    <string name="play_again">Jugar de nuevo</string>
+    <string name="ranking_title">Top 10 Ranking</string>
+    <string name="ranking_empty">Aún no hay puntuaciones registradas.</string>
+    <string name="points_short">%1$d pts</string>
+    <string name="back">Volver</string>
+    <string name="refresh">Actualizar</string>
+    <string name="retry">Reintentar</string>
+</resources>

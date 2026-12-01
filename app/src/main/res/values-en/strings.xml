@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">EcoQuiz</string>
+    <string name="login_subtitle">Test your knowledge about recycling and sustainable habits</string>
+    <string name="login_google">Continue with Google</string>
+    <string name="guest_name_hint">Or enter your name (guest mode)</string>
+    <string name="login_guest">Play as guest</string>
+    <string name="score">Score: %1$d</string>
+    <string name="question_progress">Question %1$d / %2$d</string>
+    <string name="offline_mode_banner">Offline mode: using questions cached in Room</string>
+    <string name="result_title">Great job, %1$s!</string>
+    <string name="result_summary">You got %1$d out of %2$d questions right</string>
+    <string name="view_ranking">View Ranking</string>
+    <string name="play_again">Play Again</string>
+    <string name="ranking_title">Top 10 Ranking</string>
+    <string name="ranking_empty">No scores recorded yet.</string>
+    <string name="points_short">%1$d pts</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="retry">Retry</string>
+</resources>

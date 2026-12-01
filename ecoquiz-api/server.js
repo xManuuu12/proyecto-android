@@ -1,0 +1,212 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const swaggerJsdoc = require('swagger-jsdoc');
+const swaggerUi = require('swagger-ui-express');
+const { OAuth2Client } = require('google-auth-library');
+const amqp = require('amqplib');
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Conexión a MongoDB Atlas
+if (process.env.MONGO_URI) {
+  mongoose
+    .connect(process.env.MONGO_URI)
+    .then(() => console.log('MongoDB Atlas conectado'))
+    .catch((err) => console.error('Error conectando a MongoDB:', err.message));
+} else {
+  console.warn('Advertencia: MONGO_URI no está definida en .env');
+}
+
+// Modelos
+const Question = mongoose.model('Question', {
+  text: { type: String, required: true },
+  options: { type: [String], required: true },
+  correctIndex: { type: Number, required: true }
+});
+
+const Score = mongoose.model('Score', {
+  userName: { type: String, required: true },
+  points: { type: Number, required: true },
+  createdAt: { type: Date, default: Date.now }
+});
+
+// Cola opcional RabbitMQ / CloudAMQP
+let rabbitChannel = null;
+async function initRabbitMQ() {
+  if (!process.env.RABBITMQ_URL) return;
+  try {
+    const conn = await amqp.connect(process.env.RABBITMQ_URL);
+    rabbitChannel = await conn.createChannel();
+    await rabbitChannel.assertQueue('game.finished', { durable: true });
+    console.log('CloudAMQP (RabbitMQ) conectado');
+  } catch (err) {
+    console.error('No se pudo conectar a RabbitMQ:', err.message);
+  }
+}
+initRabbitMQ();
+
+const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
+
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Verifica que el servidor esté activo
+ *     responses:
+ *       200:
+ *         description: Estado OK
+ */
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'ecoquiz-api' });
+});
+
+/**
+ * @swagger
+ * /api/auth/google:
+ *   post:
+ *     summary: Valida un Google ID Token obtenido desde Credential Manager
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [idToken]
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Usuario autenticado correctamente
+ *       401:
+ *         description: Token inválido
+ */
+app.post('/api/auth/google', async (req, res) => {
+  const { idToken } = req.body || {};
+  if (!idToken) {
+    return res.status(400).json({ error: 'idToken es requerido' });
+  }
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_WEB_CLIENT_ID
+    });
+    const payload = ticket.getPayload();
+    res.json({
+      user: {
+        id: payload.sub,
+        name: payload.name || payload.email,
+        email: payload.email,
+        photoUrl: payload.picture || null
+      }
+    });
+  } catch (err) {
+    res.status(401).json({ error: 'Token de Google inválido', details: err.message });
+  }
+});
+
+/**
+ * @swagger
+ * /api/questions:
+ *   get:
+ *     summary: Obtiene todas las preguntas de la trivia
+ *     responses:
+ *       200:
+ *         description: Lista de preguntas
+ */
+app.get('/api/questions', async (_req, res) => {
+  try {
+    const qs = await Question.find();
+    res.json(
+      qs.map((q) => ({
+        id: q._id.toString(),
+        text: q.text,
+        options: q.options,
+        correctIndex: q.correctIndex
+      }))
+    );
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * @swagger
+ * /api/scores:
+ *   post:
+ *     summary: Guarda la puntuación de una partida
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [userName, points]
+ *             properties:
+ *               userName:
+ *                 type: string
+ *               points:
+ *                 type: integer
+ *     responses:
+ *       201:
+ *         description: Puntuación guardada
+ *   get:
+ *     summary: Obtiene el Top 10 del ranking ordenado por puntos
+ *     responses:
+ *       200:
+ *         description: Lista ordenada por puntos descendentes
+ */
+app.post('/api/scores', async (req, res) => {
+  try {
+    const { userName, points } = req.body || {};
+    if (!userName || typeof points !== 'number') {
+      return res.status(400).json({ error: 'userName y points son requeridos' });
+    }
+    const created = await Score.create({ userName, points });
+
+    if (rabbitChannel) {
+      rabbitChannel.sendToQueue(
+        'game.finished',
+        Buffer.from(JSON.stringify({ userName, points, createdAt: created.createdAt })),
+        { persistent: true }
+      );
+    }
+
+    res.status(201).json(created);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get('/api/scores', async (_req, res) => {
+  try {
+    const topScores = await Score.find().sort({ points: -1, createdAt: 1 }).limit(10);
+    res.json(topScores);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Documentación Swagger
+const specs = swaggerJsdoc({
+  definition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'EcoQuiz API',
+      version: '1.0.0',
+      description: 'API REST para la app Android EcoQuiz (Trivia de reciclaje y sostenibilidad)'
+    }
+  },
+  apis: ['./server.js']
+});
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`EcoQuiz API escuchando en http://localhost:${PORT}`);
+  console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
+});
