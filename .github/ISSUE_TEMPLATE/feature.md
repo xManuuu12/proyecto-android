@@ -22,4 +22,4 @@ Explica brevemente qué se necesita implementar y qué objetivo cumple en EcoQui
 - [ ] Compila y pasan los checks de CI (`Android CI`)
 
 ## Rama sugerida
-`feature/issue-<num>-descripcion-corta`
+Formato: `<2-letras-de-tu-nombre>-<cambio>` *(ejemplo: `mg-backend-atlas`)*

@@ -1,0 +1,22 @@
+name: PR Title Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  validate-title:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title format
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ "$PR_TITLE" =~ ^EcoQuiz\ Development\ Push:\ .+$ ]]; then
+            echo "Título válido: $PR_TITLE"
+          else
+            echo "::error::El título del Pull Request debe empezar con 'EcoQuiz Development Push: ' seguido de lo que se va a introducir."
+            echo "Título actual: $PR_TITLE"
+            echo "Ejemplo válido: EcoQuiz Development Push: Conectar MongoDB Atlas y poblar 30 preguntas"
+            exit 1
+          fi

@@ -1,3 +1,13 @@
+<!--
+  FORMATO OBLIGATORIO DEL TÍTULO DEL PULL REQUEST:
+  EcoQuiz Development Push: <lo que se va a introducir>
+
+  Ejemplos:
+  - EcoQuiz Development Push: Conectar MongoDB Atlas y poblar 30 preguntas
+  - EcoQuiz Development Push: Login con Google Sign-In
+  - EcoQuiz Development Push: Tests unitarios de GameViewModel y caché Room
+-->
+
 ## Issue relacionado
 <!-- Reemplaza #0 por el número real del issue para cerrarlo automáticamente al hacer merge -->
 Closes #0
@@ -17,8 +27,9 @@ Closes #0
 - [ ] Tests unitarios ejecutados y en verde
 
 ## Checklist antes de pedir revisión
-- [ ] La rama está actualizada con `main`
+- [ ] El título sigue el formato: `EcoQuiz Development Push: <lo que se va a introducir>`
+- [ ] La rama sigue el formato `<iniciales>-<cambio>` y está actualizada con `main`
 - [ ] No se subieron secretos ni credenciales (`.env`, `MONGO_URI`, tokens reales)
 - [ ] Los textos nuevos de UI están en `res/values/strings.xml` (ES) y `res/values-en/strings.xml` (EN)
 - [ ] No hay cambios accidentales de versión de Gradle/AGP sin coordinar con CI
-- [ ] El check de **Android CI** está en verde
+- [ ] Los checks de CI (**Android CI** y **PR Title Check**) están en verde
