@@ -18,10 +18,27 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Read Gradle version from wrapper properties
+        id: gradle-version
+        run: |
+          VERSION=$(grep -oP 'gradle-\K[0-9.]+(?=-)' gradle/wrapper/gradle-wrapper.properties)
+          if [ -z "$VERSION" ]; then
+            echo "Could not determine Gradle version from gradle/wrapper/gradle-wrapper.properties" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Detected Gradle version: ${VERSION}"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: ${{ steps.gradle-version.outputs.version }}
 
       - name: Build Debug APK & Run Unit Tests
-        run: gradle assembleDebug testDebugUnitTest
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug testDebugUnitTest
+          else
+            gradle assembleDebug testDebugUnitTest
+          fi
