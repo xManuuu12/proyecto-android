@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -6,6 +7,8 @@ const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
 const { OAuth2Client } = require('google-auth-library');
 const amqp = require('amqplib');
+const Question = require('./models/Question');
+const Score = require('./models/Score');
 
 const app = express();
 app.use(cors());
@@ -14,25 +17,12 @@ app.use(express.json());
 // Conexión a MongoDB Atlas
 if (process.env.MONGO_URI) {
   mongoose
-    .connect(process.env.MONGO_URI)
+    .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 })
     .then(() => console.log('MongoDB Atlas conectado'))
     .catch((err) => console.error('Error conectando a MongoDB:', err.message));
 } else {
   console.warn('Advertencia: MONGO_URI no está definida en .env');
 }
-
-// Modelos
-const Question = mongoose.model('Question', {
-  text: { type: String, required: true },
-  options: { type: [String], required: true },
-  correctIndex: { type: Number, required: true }
-});
-
-const Score = mongoose.model('Score', {
-  userName: { type: String, required: true },
-  points: { type: Number, required: true },
-  createdAt: { type: Date, default: Date.now }
-});
 
 // Cola opcional RabbitMQ / CloudAMQP
 let rabbitChannel = null;
@@ -61,7 +51,17 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
  *         description: Estado OK
  */
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'ecoquiz-api' });
+  const dbStates = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting'
+  };
+  res.json({
+    status: 'ok',
+    service: 'ecoquiz-api',
+    database: dbStates[mongoose.connection.readyState] || 'unknown'
+  });
 });
 
 /**
@@ -201,7 +201,7 @@ const specs = swaggerJsdoc({
       description: 'API REST para la app Android EcoQuiz (Trivia de reciclaje y sostenibilidad)'
     }
   },
-  apis: ['./server.js']
+  apis: [path.join(__dirname, 'server.js')]
 });
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 

@@ -1,11 +1,6 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
-
-const Question = mongoose.model('Question', {
-  text: String,
-  options: [String],
-  correctIndex: Number
-});
+const Question = require('./models/Question');
 
 const QUESTIONS = [
   {
@@ -240,14 +235,18 @@ async function run() {
     console.error('Falta MONGO_URI en .env');
     process.exit(1);
   }
-  await mongoose.connect(process.env.MONGO_URI);
+  await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 });
   await Question.deleteMany({});
   await Question.insertMany(QUESTIONS);
   console.log(`Se insertaron ${QUESTIONS.length} preguntas en MongoDB Atlas.`);
   await mongoose.disconnect();
 }
 
-run().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (require.main === module) {
+  run().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}
+
+module.exports = { QUESTIONS, run };
