@@ -191,6 +191,8 @@ app.get('/api/scores', async (_req, res) => {
   }
 });
 
+const PORT = process.env.PORT || 3000;
+
 // Documentación Swagger
 const specs = swaggerJsdoc({
   definition: {
@@ -199,13 +201,19 @@ const specs = swaggerJsdoc({
       title: 'EcoQuiz API',
       version: '1.0.0',
       description: 'API REST para la app Android EcoQuiz (Trivia de reciclaje y sostenibilidad)'
-    }
+    },
+    servers: [
+      {
+        url: process.env.RENDER_EXTERNAL_URL || `http://localhost:${PORT}`,
+        description: process.env.RENDER_EXTERNAL_URL ? 'Producción (Render)' : 'Desarrollo local'
+      }
+    ]
   },
   apis: [path.join(__dirname, 'server.js')]
 });
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+app.get('/', (_req, res) => res.redirect('/api-docs'));
 
-const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`EcoQuiz API escuchando en http://localhost:${PORT}`);
   console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);

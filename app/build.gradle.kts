@@ -19,7 +19,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Reemplaza con tu URL real de Render y tu Web Client ID de Google Cloud Console
-        buildConfigField("String", "API_BASE_URL", "\"https://tu-app.onrender.com/api/\"")
+        buildConfigField("String", "API_BASE_URL", "\"https://ecoquiz-api.onrender.com/api/\"")
         buildConfigField(
             "String",
             "GOOGLE_WEB_CLIENT_ID",
