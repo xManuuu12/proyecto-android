@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "github-maintainer",
+  "displayName": "EcoQuiz GitHub Maintainer",
+  "version": "1.1.0",
+  "description": "Agente y skills compartidos del equipo EcoQuiz para revisar Pull Requests, auditar codigo local, crear PRs con formato oficial y clasificar issues de GitHub.",
+  "suggestedPrompts": [
+    "Revisa el Pull Request actual y dime que fallo en CI o que bugs tiene",
+    "Crea un Pull Request de mi rama actual siguiendo el formato de EcoQuiz",
+    "Clasifica y prioriza los issues abiertos del repositorio"
+  ],
+  "author": "Equipo EcoQuiz",
+  "license": "MIT",
+  "keywords": [
+    "github",
+    "pull-request",
+    "code-review",
+    "issues",
+    "triage",
+    "ecoquiz"
+  ]
+}
