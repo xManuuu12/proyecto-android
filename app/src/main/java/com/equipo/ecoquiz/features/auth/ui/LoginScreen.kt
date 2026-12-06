@@ -98,10 +98,11 @@ fun LoginScreen(
                 }
             }
 
-            if (state.error != null) {
+            val errorText = state.errorResId?.let { stringResource(it) } ?: state.error
+            if (errorText != null) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
-                    text = state.error ?: "",
+                    text = errorText,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center

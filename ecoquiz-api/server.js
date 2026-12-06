@@ -15,13 +15,15 @@ app.use(cors());
 app.use(express.json());
 
 // Conexión a MongoDB Atlas
-if (process.env.MONGO_URI) {
-  mongoose
-    .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 })
-    .then(() => console.log('MongoDB Atlas conectado'))
-    .catch((err) => console.error('Error conectando a MongoDB:', err.message));
-} else {
-  console.warn('Advertencia: MONGO_URI no está definida en .env');
+function connectMongoDB() {
+  if (process.env.MONGO_URI) {
+    mongoose
+      .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 10000 })
+      .then(() => console.log('MongoDB Atlas conectado'))
+      .catch((err) => console.error('Error conectando a MongoDB:', err.message));
+  } else {
+    console.warn('Advertencia: MONGO_URI no está definida en .env');
+  }
 }
 
 // Cola opcional RabbitMQ / CloudAMQP
@@ -37,9 +39,56 @@ async function initRabbitMQ() {
     console.error('No se pudo conectar a RabbitMQ:', err.message);
   }
 }
-initRabbitMQ();
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
+
+function sanitizeAuthErrorMessage(message, rawToken) {
+  let safe = String(message || 'unknown error');
+  if (typeof rawToken === 'string' && rawToken.length > 0) {
+    safe = safe.split(rawToken).join('[REDACTED]');
+  }
+  // Redact any base64url JWT fragments (2 or 3 dot-separated segments)
+  safe = safe.replace(/\b[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}(?:\.[A-Za-z0-9_-]*)?\b/g, '[REDACTED]');
+  return safe;
+}
+
+function createGoogleAuthHandler({
+  getClientId = () => process.env.GOOGLE_WEB_CLIENT_ID,
+  verifyIdToken = (options) => googleClient.verifyIdToken(options),
+  logger = console
+} = {}) {
+  return async (req, res) => {
+    const { idToken } = req.body || {};
+    if (typeof idToken !== 'string' || !idToken.trim()) {
+      return res.status(400).json({ error: 'idToken es requerido' });
+    }
+    const clientId = (getClientId() || '').trim();
+    if (!clientId) {
+      return res
+        .status(500)
+        .json({ error: 'GOOGLE_WEB_CLIENT_ID no está configurada en el servidor' });
+    }
+    try {
+      const ticket = await verifyIdToken({
+        idToken,
+        audience: clientId
+      });
+      const payload = ticket.getPayload();
+      logger.log(`[Auth] Google Sign-In verificado para ${payload.email || payload.sub}`);
+      res.json({
+        user: {
+          id: payload.sub,
+          name: payload.name || payload.email,
+          email: payload.email,
+          photoUrl: payload.picture || null
+        }
+      });
+    } catch (err) {
+      logger.warn('[Auth] Token de Google inválido:', sanitizeAuthErrorMessage(err.message, idToken));
+      res.status(401).json({ error: 'Token de Google inválido', details: err.message });
+    }
+  };
+}
 
 /**
  * @swagger
@@ -85,29 +134,7 @@ app.get('/health', (_req, res) => {
  *       401:
  *         description: Token inválido
  */
-app.post('/api/auth/google', async (req, res) => {
-  const { idToken } = req.body || {};
-  if (!idToken) {
-    return res.status(400).json({ error: 'idToken es requerido' });
-  }
-  try {
-    const ticket = await googleClient.verifyIdToken({
-      idToken,
-      audience: process.env.GOOGLE_WEB_CLIENT_ID
-    });
-    const payload = ticket.getPayload();
-    res.json({
-      user: {
-        id: payload.sub,
-        name: payload.name || payload.email,
-        email: payload.email,
-        photoUrl: payload.picture || null
-      }
-    });
-  } catch (err) {
-    res.status(401).json({ error: 'Token de Google inválido', details: err.message });
-  }
-});
+app.post('/api/auth/google', createGoogleAuthHandler());
 
 /**
  * @swagger
@@ -214,7 +241,13 @@ const specs = swaggerJsdoc({
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 app.get('/', (_req, res) => res.redirect('/api-docs'));
 
-app.listen(PORT, () => {
-  console.log(`EcoQuiz API escuchando en http://localhost:${PORT}`);
-  console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
-});
+if (require.main === module) {
+  connectMongoDB();
+  initRabbitMQ();
+  app.listen(PORT, () => {
+    console.log(`EcoQuiz API escuchando en http://localhost:${PORT}`);
+    console.log(`Swagger UI disponible en http://localhost:${PORT}/api-docs`);
+  });
+}
+
+module.exports = { app, createGoogleAuthHandler };

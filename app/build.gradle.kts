@@ -23,7 +23,7 @@ android {
         buildConfigField(
             "String",
             "GOOGLE_WEB_CLIENT_ID",
-            "\"TU_WEB_CLIENT_ID.apps.googleusercontent.com\""
+            "\"250809098311-i89c3qafhdfpkk67ffl5rb8o6qho559o.apps.googleusercontent.com\""
         )
     }
 
