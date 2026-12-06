@@ -3,6 +3,9 @@
     <string name="app_name">EcoQuiz</string>
     <string name="login_subtitle">Pon a prueba tus conocimientos sobre reciclaje y hábitos sostenibles</string>
     <string name="login_google">Continuar con Google</string>
+    <string name="auth_google_error">Error al iniciar sesión con Google</string>
+    <string name="auth_google_no_credential">No se encontró una cuenta de Google disponible en este dispositivo</string>
+    <string name="auth_google_not_configured">Google Sign-In no está configurado correctamente</string>
     <string name="guest_name_hint">O ingresa tu nombre (modo invitado)</string>
     <string name="login_guest">Jugar como invitado</string>
     <string name="score">Puntos: %1$d</string>

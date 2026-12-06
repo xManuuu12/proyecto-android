@@ -3,6 +3,9 @@
     <string name="app_name">EcoQuiz</string>
     <string name="login_subtitle">Test your knowledge about recycling and sustainable habits</string>
     <string name="login_google">Continue with Google</string>
+    <string name="auth_google_error">Failed to sign in with Google</string>
+    <string name="auth_google_no_credential">No Google account available on this device</string>
+    <string name="auth_google_not_configured">Google Sign-In is not properly configured</string>
     <string name="guest_name_hint">Or enter your name (guest mode)</string>
     <string name="login_guest">Play as guest</string>
     <string name="score">Score: %1$d</string>
