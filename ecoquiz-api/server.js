@@ -136,30 +136,61 @@ app.get('/health', (_req, res) => {
  */
 app.post('/api/auth/google', createGoogleAuthHandler());
 
+function createQuestionsHandler({
+  findQuestions = (filter) => Question.find(filter)
+} = {}) {
+  return async (req, res) => {
+    try {
+      const rawCategory = req.query?.category;
+      const filter = {};
+
+      if (typeof rawCategory === 'string' && rawCategory.trim().length > 0) {
+        const normalized = rawCategory.trim().toLowerCase();
+        if (!Question.VALID_CATEGORIES.includes(normalized)) {
+          return res.status(400).json({
+            error: `Categoría inválida. Valores permitidos: ${Question.VALID_CATEGORIES.join(', ')}`
+          });
+        }
+        filter.category = normalized;
+      }
+
+      const qs = await findQuestions(filter);
+      res.json(
+        qs.map((q) => ({
+          id: q._id.toString(),
+          text: q.text,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          category: q.category || 'reciclaje',
+          explanation: q.explanation || ''
+        }))
+      );
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
 /**
  * @swagger
  * /api/questions:
  *   get:
- *     summary: Obtiene todas las preguntas de la trivia
+ *     summary: Obtiene las preguntas de la trivia (opcionalmente filtradas por categoría)
+ *     parameters:
+ *       - in: query
+ *         name: category
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum: [reciclaje, energia, habitos]
+ *         description: Categoría opcional para filtrar las preguntas
  *     responses:
  *       200:
- *         description: Lista de preguntas
+ *         description: Lista de preguntas con categoría y dato educativo
+ *       400:
+ *         description: Categoría inválida
  */
-app.get('/api/questions', async (_req, res) => {
-  try {
-    const qs = await Question.find();
-    res.json(
-      qs.map((q) => ({
-        id: q._id.toString(),
-        text: q.text,
-        options: q.options,
-        correctIndex: q.correctIndex
-      }))
-    );
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.get('/api/questions', createQuestionsHandler());
 
 /**
  * @swagger
@@ -250,4 +281,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, createGoogleAuthHandler };
+module.exports = { app, createGoogleAuthHandler, createQuestionsHandler };

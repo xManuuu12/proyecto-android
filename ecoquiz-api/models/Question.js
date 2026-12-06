@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 
+const VALID_CATEGORIES = ['reciclaje', 'energia', 'habitos'];
+
 const questionSchema = new mongoose.Schema({
   text: { type: String, required: true, trim: true },
   options: {
@@ -10,7 +12,21 @@ const questionSchema = new mongoose.Schema({
       message: 'Cada pregunta debe tener al menos 2 opciones'
     }
   },
-  correctIndex: { type: Number, required: true, min: 0 }
+  correctIndex: { type: Number, required: true, min: 0 },
+  category: {
+    type: String,
+    required: true,
+    enum: VALID_CATEGORIES,
+    trim: true
+  },
+  explanation: {
+    type: String,
+    required: true,
+    trim: true
+  }
 });
 
-module.exports = mongoose.models.Question || mongoose.model('Question', questionSchema);
+const Question = mongoose.models.Question || mongoose.model('Question', questionSchema);
+Question.VALID_CATEGORIES = VALID_CATEGORIES;
+
+module.exports = Question;

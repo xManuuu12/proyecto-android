@@ -8,7 +8,7 @@ import androidx.room.TypeConverters
 import com.equipo.ecoquiz.features.game.Question
 import com.equipo.ecoquiz.features.game.QuestionDao
 
-@Database(entities = [Question::class], version = 1, exportSchema = false)
+@Database(entities = [Question::class], version = 2, exportSchema = false)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
@@ -23,7 +23,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     "ecoquiz.db"
-                ).build().also { INSTANCE = it }
+                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
             }
         }
     }
