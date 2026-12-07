@@ -10,6 +10,9 @@ interface QuestionDao {
     @Query("SELECT * FROM questions")
     suspend fun getAll(): List<Question>
 
+    @Query("SELECT * FROM questions WHERE category = :category")
+    suspend fun getByCategory(category: String): List<Question>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAll(questions: List<Question>)
 }

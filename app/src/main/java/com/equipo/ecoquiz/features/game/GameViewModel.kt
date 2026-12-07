@@ -31,10 +31,10 @@ class GameViewModel(
         loadGame()
     }
 
-    fun loadGame() {
+    fun loadGame(category: String? = null) {
         viewModelScope.launch {
             _state.value = GameState(isLoading = true)
-            val result = repo.getQuestions()
+            val result = repo.getQuestions(category)
             _state.value = GameState(
                 questions = result.questions.shuffled().take(10),
                 isLoading = false,
