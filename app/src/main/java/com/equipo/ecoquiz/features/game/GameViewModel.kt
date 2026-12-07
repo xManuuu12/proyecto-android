@@ -22,13 +22,14 @@ data class GameState(
 )
 
 class GameViewModel(
-    private val repo: GameRepository
+    private val repo: GameRepository,
+    private val initialCategory: String? = null
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameState())
     val state = _state.asStateFlow()
 
     init {
-        loadGame()
+        loadGame(initialCategory)
     }
 
     fun loadGame(category: String? = null) {
@@ -84,11 +85,14 @@ class GameViewModel(
     }
 
     companion object {
-        fun factory(repo: GameRepository): ViewModelProvider.Factory =
+        fun factory(
+            repo: GameRepository,
+            category: String? = null
+        ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GameViewModel(repo) as T
+                    return GameViewModel(repo, category) as T
                 }
             }
     }

@@ -8,6 +8,42 @@
     <string name="auth_google_not_configured">Google Sign-In is not properly configured</string>
     <string name="guest_name_hint">Or enter your name (guest mode)</string>
     <string name="login_guest">Play as guest</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_ranking">Ranking</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="home_greeting">Hi, %1$s!</string>
+    <string name="home_subtitle">Pick a category and earn green points today</string>
+    <string name="home_xp_label">%1$d XP</string>
+    <string name="home_xp_to_next">%1$d XP to %2$s</string>
+    <string name="home_max_rank_reached">Max level reached!</string>
+    <string name="home_categories_title">Trivia categories</string>
+    <string name="home_play_now">Play now</string>
+    <string name="home_games_played">%1$d games</string>
+
+    <string name="rank_seed">Seed</string>
+    <string name="rank_sprout">Sprout</string>
+    <string name="rank_green_guardian">Green Guardian</string>
+    <string name="rank_eco_hero">Eco Hero</string>
+
+    <string name="category_all">All</string>
+    <string name="category_all_desc">Full trivia mix</string>
+    <string name="category_recycling">Recycling</string>
+    <string name="category_recycling_desc">Bins and waste sorting</string>
+    <string name="category_energy">Water &amp; Energy</string>
+    <string name="category_energy_desc">Power and water saving</string>
+    <string name="category_habits">Sustainable Habits</string>
+    <string name="category_habits_desc">Consumption and compost</string>
+
+    <string name="profile_title">Your Profile</string>
+    <string name="profile_guest_badge">Guest mode</string>
+    <string name="profile_google_badge">Google account</string>
+    <string name="profile_total_xp">Total XP</string>
+    <string name="profile_games_label">Games</string>
+    <string name="profile_current_rank">Eco rank</string>
+    <string name="profile_sign_out">Sign out</string>
+
     <string name="score">Score: %1$d</string>
     <string name="question_progress">Question %1$d / %2$d</string>
     <string name="offline_mode_banner">Offline mode: using questions cached in Room</string>
@@ -15,6 +51,7 @@
     <string name="result_summary">You got %1$d out of %2$d questions right</string>
     <string name="view_ranking">View Ranking</string>
     <string name="play_again">Play Again</string>
+    <string name="back_to_home">Back to home</string>
     <string name="ranking_title">Top 10 Ranking</string>
     <string name="ranking_empty">No scores recorded yet.</string>
     <string name="points_short">%1$d pts</string>

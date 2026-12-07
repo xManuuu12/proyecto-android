@@ -8,6 +8,42 @@
     <string name="auth_google_not_configured">Google Sign-In no está configurado correctamente</string>
     <string name="guest_name_hint">O ingresa tu nombre (modo invitado)</string>
     <string name="login_guest">Jugar como invitado</string>
+
+    <string name="nav_home">Inicio</string>
+    <string name="nav_ranking">Ranking</string>
+    <string name="nav_profile">Perfil</string>
+
+    <string name="home_greeting">¡Hola, %1$s!</string>
+    <string name="home_subtitle">Elige una categoría y suma puntos verdes hoy</string>
+    <string name="home_xp_label">%1$d XP</string>
+    <string name="home_xp_to_next">%1$d XP para %2$s</string>
+    <string name="home_max_rank_reached">¡Nivel máximo alcanzado!</string>
+    <string name="home_categories_title">Categorías de trivia</string>
+    <string name="home_play_now">Jugar ahora</string>
+    <string name="home_games_played">%1$d partidas</string>
+
+    <string name="rank_seed">Semilla</string>
+    <string name="rank_sprout">Brote</string>
+    <string name="rank_green_guardian">Guardián Verde</string>
+    <string name="rank_eco_hero">Héroe Eco</string>
+
+    <string name="category_all">Todas</string>
+    <string name="category_all_desc">Mezcla completa de trivia</string>
+    <string name="category_recycling">Reciclaje</string>
+    <string name="category_recycling_desc">Contenedores y residuos</string>
+    <string name="category_energy">Agua y Energía</string>
+    <string name="category_energy_desc">Ahorro eléctrico e hídrico</string>
+    <string name="category_habits">Hábitos Sostenibles</string>
+    <string name="category_habits_desc">Consumo y compostaje</string>
+
+    <string name="profile_title">Tu Perfil</string>
+    <string name="profile_guest_badge">Modo invitado</string>
+    <string name="profile_google_badge">Cuenta de Google</string>
+    <string name="profile_total_xp">XP total</string>
+    <string name="profile_games_label">Partidas</string>
+    <string name="profile_current_rank">Rango ecológico</string>
+    <string name="profile_sign_out">Cerrar sesión</string>
+
     <string name="score">Puntos: %1$d</string>
     <string name="question_progress">Pregunta %1$d / %2$d</string>
     <string name="offline_mode_banner">Modo sin conexión: usando preguntas guardadas en Room</string>
@@ -15,6 +51,7 @@
     <string name="result_summary">Acertaste %1$d de %2$d preguntas</string>
     <string name="view_ranking">Ver Ranking</string>
     <string name="play_again">Jugar de nuevo</string>
+    <string name="back_to_home">Volver al inicio</string>
     <string name="ranking_title">Top 10 Ranking</string>
     <string name="ranking_empty">Aún no hay puntuaciones registradas.</string>
     <string name="points_short">%1$d pts</string>

@@ -5,22 +5,86 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.equipo.ecoquiz.core.di.AppContainer
+import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.EcoQuizTheme
+import com.equipo.ecoquiz.core.theme.ElyaAqua
+import com.equipo.ecoquiz.core.theme.ElyaAquaBright
+import com.equipo.ecoquiz.core.theme.ElyaCanvas
+import com.equipo.ecoquiz.core.theme.ElyaEaseOut
+import com.equipo.ecoquiz.core.theme.tactilePressScale
 import com.equipo.ecoquiz.features.auth.AuthViewModel
+import com.equipo.ecoquiz.features.auth.User
 import com.equipo.ecoquiz.features.auth.ui.LoginScreen
 import com.equipo.ecoquiz.features.game.GameViewModel
 import com.equipo.ecoquiz.features.game.ui.GameScreen
 import com.equipo.ecoquiz.features.game.ui.ResultScreen
+import com.equipo.ecoquiz.features.home.QuizCategory
+import com.equipo.ecoquiz.features.home.ui.HomeScreen
+import com.equipo.ecoquiz.features.home.ui.ProfileScreen
 import com.equipo.ecoquiz.features.ranking.RankingViewModel
 import com.equipo.ecoquiz.features.ranking.ui.RankingScreen
+
+private enum class BottomNavDestination(
+    val route: String,
+    @StringRes val labelRes: Int,
+    val icon: ImageVector
+) {
+    HOME("home", R.string.nav_home, Icons.Outlined.Home),
+    RANKING("ranking", R.string.nav_ranking, Icons.Outlined.EmojiEvents),
+    PROFILE("profile", R.string.nav_profile, Icons.Outlined.Person)
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,83 +99,298 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private fun buildGameRoute(userName: String, category: String?): String {
+    val encodedUser = Uri.encode(userName)
+    return if (category.isNullOrBlank()) {
+        "game/$encodedUser"
+    } else {
+        "game/$encodedUser?category=${Uri.encode(category)}"
+    }
+}
+
+private fun buildResultRoute(
+    userName: String,
+    score: Int,
+    correct: Int,
+    total: Int,
+    category: String?
+): String {
+    val encodedUser = Uri.encode(userName)
+    val base = "result/$encodedUser/$score/$correct/$total"
+    return if (category.isNullOrBlank()) {
+        base
+    } else {
+        "$base?category=${Uri.encode(category)}"
+    }
+}
+
 @Composable
 private fun EcoQuizNavGraph(container: AppContainer) {
     val navController = rememberNavController()
+    var currentUser by remember { mutableStateOf<User?>(null) }
+    var totalXp by remember { mutableIntStateOf(0) }
+    var gamesPlayed by remember { mutableIntStateOf(0) }
+    var selectedCategory by remember { mutableStateOf(QuizCategory.ALL) }
 
-    NavHost(navController = navController, startDestination = "login") {
-        composable("login") {
-            val authVm: AuthViewModel = viewModel(
-                factory = AuthViewModel.factory(container.authRepository)
-            )
-            LoginScreen(
-                viewModel = authVm,
-                onAuthenticated = { user ->
-                    val encoded = Uri.encode(user.name)
-                    navController.navigate("game/$encoded") {
-                        popUpTo("login") { inclusive = true }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val bottomBarRoutes = remember { BottomNavDestination.entries.map { it.route }.toSet() }
+    val showBottomBar = currentRoute in bottomBarRoutes
+
+    ElyaCanvas {
+        NavHost(
+            navController = navController,
+            startDestination = "login",
+            modifier = Modifier.fillMaxSize()
+        ) {
+            composable("login") {
+                val authVm: AuthViewModel = viewModel(
+                    factory = AuthViewModel.factory(container.authRepository)
+                )
+                LoginScreen(
+                    viewModel = authVm,
+                    onAuthenticated = { user ->
+                        currentUser = user
+                        navController.navigate(BottomNavDestination.HOME.route) {
+                            popUpTo("login") { inclusive = true }
+                        }
                     }
-                }
-            )
+                )
+            }
+
+            composable(BottomNavDestination.HOME.route) {
+                val user = currentUser ?: User(id = "guest", name = "EcoQuiz")
+                HomeScreen(
+                    userName = user.name,
+                    totalXp = totalXp,
+                    gamesPlayed = gamesPlayed,
+                    selectedCategory = selectedCategory,
+                    onSelectCategory = { selectedCategory = it },
+                    onStartGame = { categoryKey ->
+                        navController.navigate(buildGameRoute(user.name, categoryKey))
+                    }
+                )
+            }
+
+            composable(
+                route = "game/{userName}?category={category}",
+                arguments = listOf(
+                    navArgument("userName") { type = NavType.StringType },
+                    navArgument("category") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStack ->
+                val userName = Uri.decode(backStack.arguments?.getString("userName").orEmpty())
+                val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
+                val gameVm: GameViewModel = viewModel(
+                    factory = GameViewModel.factory(container.gameRepository, category)
+                )
+                GameScreen(
+                    vm = gameVm,
+                    userName = userName,
+                    onOpenRanking = {
+                        navController.navigate(BottomNavDestination.RANKING.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onFinish = { score, correct, total ->
+                        totalXp += score
+                        gamesPlayed += 1
+                        navController.navigate(
+                            buildResultRoute(userName, score, correct, total, category)
+                        ) {
+                            popUpTo("game/{userName}?category={category}") { inclusive = true }
+                        }
+                    }
+                )
+            }
+
+            composable(
+                route = "result/{userName}/{score}/{correct}/{total}?category={category}",
+                arguments = listOf(
+                    navArgument("userName") { type = NavType.StringType },
+                    navArgument("score") { type = NavType.IntType },
+                    navArgument("correct") { type = NavType.IntType },
+                    navArgument("total") { type = NavType.IntType },
+                    navArgument("category") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    }
+                )
+            ) { backStack ->
+                val userName = Uri.decode(backStack.arguments?.getString("userName").orEmpty())
+                val score = backStack.arguments?.getInt("score") ?: 0
+                val correct = backStack.arguments?.getInt("correct") ?: 0
+                val total = backStack.arguments?.getInt("total") ?: 10
+                val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
+                ResultScreen(
+                    userName = userName,
+                    score = score,
+                    correct = correct,
+                    total = total,
+                    onPlayAgain = {
+                        navController.navigate(buildGameRoute(userName, category)) {
+                            popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}") {
+                                inclusive = true
+                            }
+                        }
+                    },
+                    onViewRanking = {
+                        navController.navigate(BottomNavDestination.RANKING.route) {
+                            popUpTo(BottomNavDestination.HOME.route) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onBackToHome = {
+                        navController.navigate(BottomNavDestination.HOME.route) {
+                            popUpTo(BottomNavDestination.HOME.route) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable(BottomNavDestination.RANKING.route) {
+                val rankingVm: RankingViewModel = viewModel(
+                    factory = RankingViewModel.factory(container.rankingRepository)
+                )
+                RankingScreen(
+                    viewModel = rankingVm,
+                    onBack = { navController.popBackStack() },
+                    showBackButton = false
+                )
+            }
+
+            composable(BottomNavDestination.PROFILE.route) {
+                val user = currentUser ?: User(id = "guest", name = "EcoQuiz")
+                ProfileScreen(
+                    user = user,
+                    totalXp = totalXp,
+                    gamesPlayed = gamesPlayed,
+                    onSignOut = {
+                        currentUser = null
+                        totalXp = 0
+                        gamesPlayed = 0
+                        selectedCategory = QuizCategory.ALL
+                        navController.navigate("login") {
+                            popUpTo(BottomNavDestination.HOME.route) { inclusive = true }
+                        }
+                    }
+                )
+            }
         }
 
-        composable(
-            route = "game/{userName}",
-            arguments = listOf(navArgument("userName") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val userName = Uri.decode(backStackEntry.arguments?.getString("userName").orEmpty())
-            val gameVm: GameViewModel = viewModel(
-                factory = GameViewModel.factory(container.gameRepository)
-            )
-            GameScreen(
-                vm = gameVm,
-                userName = userName,
-                onOpenRanking = { navController.navigate("ranking") },
-                onFinish = { score, correct, total ->
-                    val encoded = Uri.encode(userName)
-                    navController.navigate("result/$encoded/$score/$correct/$total") {
-                        popUpTo("game/{userName}") { inclusive = true }
-                    }
-                }
-            )
-        }
-
-        composable(
-            route = "result/{userName}/{score}/{correct}/{total}",
-            arguments = listOf(
-                navArgument("userName") { type = NavType.StringType },
-                navArgument("score") { type = NavType.IntType },
-                navArgument("correct") { type = NavType.IntType },
-                navArgument("total") { type = NavType.IntType }
-            )
-        ) { backStackEntry ->
-            val userName = Uri.decode(backStackEntry.arguments?.getString("userName").orEmpty())
-            val score = backStackEntry.arguments?.getInt("score") ?: 0
-            val correct = backStackEntry.arguments?.getInt("correct") ?: 0
-            val total = backStackEntry.arguments?.getInt("total") ?: 10
-            ResultScreen(
-                userName = userName,
-                score = score,
-                correct = correct,
-                total = total,
-                onPlayAgain = {
-                    val encoded = Uri.encode(userName)
-                    navController.navigate("game/$encoded") {
-                        popUpTo("result/{userName}/{score}/{correct}/{total}") { inclusive = true }
+        if (showBottomBar) {
+            ElyaBottomNavBar(
+                currentRoute = currentRoute,
+                onSelect = { destination ->
+                    if (currentRoute != destination.route) {
+                        navController.navigate(destination.route) {
+                            popUpTo(BottomNavDestination.HOME.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 },
-                onViewRanking = { navController.navigate("ranking") }
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
         }
+    }
+}
 
-        composable("ranking") {
-            val rankingVm: RankingViewModel = viewModel(
-                factory = RankingViewModel.factory(container.rankingRepository)
-            )
-            RankingScreen(
-                viewModel = rankingVm,
-                onBack = { navController.popBackStack() }
-            )
+/**
+ * Elya UI Kit signature vibrant aqua-teal rounded bottom bar with crisp white icons
+ * and translucent white active pill indicator (>=48dp touch targets).
+ */
+@Composable
+private fun ElyaBottomNavBar(
+    currentRoute: String?,
+    onSelect: (BottomNavDestination) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val haptics = LocalHapticFeedback.current
+    val barShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 16.dp,
+                shape = barShape,
+                ambientColor = ElyaAqua.copy(alpha = 0.35f),
+                spotColor = ElyaAqua.copy(alpha = 0.35f)
+            ),
+        shape = barShape,
+        color = Color.Transparent
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BottomNavDestination.entries.forEach { destination ->
+                    val selected = currentRoute == destination.route
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val pillColor by animateColorAsState(
+                        targetValue = if (selected) {
+                            Color.White.copy(alpha = 0.22f)
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(durationMillis = 160, easing = ElyaEaseOut),
+                        label = "elyaNavPill"
+                    )
+                    val contentTint = if (selected) Color.White else Color.White.copy(alpha = 0.78f)
+
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .tactilePressScale(interactionSource, pressedScale = 0.96f)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(pillColor)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(destination)
+                                }
+                            ),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = destination.icon,
+                            contentDescription = stringResource(destination.labelRes),
+                            tint = contentTint,
+                            modifier = Modifier.size(EcoIconSize.Md)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(destination.labelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = contentTint,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
         }
     }
 }
