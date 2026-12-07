@@ -114,4 +114,59 @@ class GameRepositoryTest {
         assertTrue(result.questions.all { it.explanation.isNotBlank() })
         assertTrue(dao.getAll().size >= 10)
     }
+
+    @Test
+    fun `getQuestions with empty API response falls back to Room cache offline`() = runTest {
+        val cached = Question(
+            id = "cached-1",
+            text = "¿Dónde va el cartón limpio?",
+            options = listOf("Verde", "Azul", "Amarillo", "Gris"),
+            correctIndex = 1,
+            category = "reciclaje",
+            explanation = "El cartón limpio va al contenedor azul."
+        )
+        val dao = InMemoryQuestionDao(listOf(cached))
+        val repo = GameRepository(
+            api = object : GameService {
+                override suspend fun getQuestions(category: String?): List<Question> = emptyList()
+                override suspend fun postScore(body: ScoreRequest) = Unit
+            },
+            dao = dao
+        )
+
+        val result = repo.getQuestions()
+
+        assertTrue(result.isOffline)
+        assertEquals(listOf(cached), result.questions)
+    }
+
+    @Test
+    fun `sendScore returns true on API success and false on network error`() = runTest {
+        var sentBody: ScoreRequest? = null
+        val dao = InMemoryQuestionDao()
+        val onlineRepo = GameRepository(
+            api = object : GameService {
+                override suspend fun getQuestions(category: String?): List<Question> = emptyList()
+                override suspend fun postScore(body: ScoreRequest) {
+                    sentBody = body
+                }
+            },
+            dao = dao
+        )
+
+        assertTrue(onlineRepo.sendScore("Manuel", 80))
+        assertEquals(ScoreRequest(userName = "Manuel", points = 80), sentBody)
+
+        val offlineRepo = GameRepository(
+            api = object : GameService {
+                override suspend fun getQuestions(category: String?): List<Question> = emptyList()
+                override suspend fun postScore(body: ScoreRequest) {
+                    throw IOException("Sin conexión")
+                }
+            },
+            dao = dao
+        )
+
+        assertFalse(offlineRepo.sendScore("Manuel", 80))
+    }
 }
