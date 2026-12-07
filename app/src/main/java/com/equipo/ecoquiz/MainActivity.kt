@@ -6,15 +6,32 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,9 +39,18 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -33,7 +59,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.equipo.ecoquiz.core.di.AppContainer
+import com.equipo.ecoquiz.core.theme.EcoGlassBackground
 import com.equipo.ecoquiz.core.theme.EcoQuizTheme
+import com.equipo.ecoquiz.core.theme.FluidEaseOut
+import com.equipo.ecoquiz.core.theme.tactilePressScale
 import com.equipo.ecoquiz.features.auth.AuthViewModel
 import com.equipo.ecoquiz.features.auth.User
 import com.equipo.ecoquiz.features.auth.ui.LoginScreen
@@ -107,41 +136,11 @@ private fun EcoQuizNavGraph(container: AppContainer) {
     val bottomBarRoutes = remember { BottomNavDestination.entries.map { it.route }.toSet() }
     val showBottomBar = currentRoute in bottomBarRoutes
 
-    Scaffold(
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar {
-                    BottomNavDestination.entries.forEach { destination ->
-                        NavigationBarItem(
-                            selected = currentRoute == destination.route,
-                            onClick = {
-                                if (currentRoute != destination.route) {
-                                    navController.navigate(destination.route) {
-                                        popUpTo(BottomNavDestination.HOME.route) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            },
-                            icon = {
-                                Icon(
-                                    imageVector = destination.icon,
-                                    contentDescription = stringResource(destination.labelRes)
-                                )
-                            },
-                            label = { Text(stringResource(destination.labelRes)) }
-                        )
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
+    EcoGlassBackground {
         NavHost(
             navController = navController,
             startDestination = "login",
-            modifier = if (showBottomBar) Modifier.padding(innerPadding) else Modifier
+            modifier = Modifier.fillMaxSize()
         ) {
             composable("login") {
                 val authVm: AuthViewModel = viewModel(
@@ -282,6 +281,165 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         }
                     }
                 )
+            }
+        }
+
+        if (showBottomBar) {
+            FloatingGlassNavBar(
+                currentRoute = currentRoute,
+                onSelect = { destination ->
+                    if (currentRoute != destination.route) {
+                        navController.navigate(destination.route) {
+                            popUpTo(BottomNavDestination.HOME.route) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
+    }
+}
+
+/**
+ * Floating translucent glass dock inspired by apple-design (translucent chrome with
+ * bright top specular border, soft scroll-edge fade underneath, and tactile 0.97 press feedback).
+ */
+@Composable
+private fun FloatingGlassNavBar(
+    currentRoute: String?,
+    onSelect: (BottomNavDestination) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val darkTheme = isSystemInDarkTheme()
+    val haptics = LocalHapticFeedback.current
+    val dockShape = RoundedCornerShape(30.dp)
+
+    val edgeFadeColor = if (darkTheme) Color(0xFF07140E) else Color(0xFFE6F2EC)
+    val dockFill = if (darkTheme) {
+        Brush.verticalGradient(
+            listOf(
+                Color(0xFF172D23).copy(alpha = 0.88f),
+                Color(0xFF0C1B14).copy(alpha = 0.92f)
+            )
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = 0.88f),
+                Color(0xFFF1F8F4).copy(alpha = 0.82f)
+            )
+        )
+    }
+    val dockBorder = if (darkTheme) {
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.06f))
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.35f))
+        )
+    }
+    val shadowColor = if (darkTheme) {
+        Color.Black.copy(alpha = 0.55f)
+    } else {
+        Color(0xFF0A3220).copy(alpha = 0.16f)
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.Transparent,
+                        edgeFadeColor.copy(alpha = 0.85f)
+                    )
+                )
+            )
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 16.dp,
+                    shape = dockShape,
+                    ambientColor = shadowColor,
+                    spotColor = shadowColor
+                ),
+            shape = dockShape,
+            color = Color.Transparent,
+            border = BorderStroke(1.dp, dockBorder)
+        ) {
+            Row(
+                modifier = Modifier
+                    .background(dockFill)
+                    .padding(horizontal = 8.dp, vertical = 7.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BottomNavDestination.entries.forEach { destination ->
+                    val selected = currentRoute == destination.route
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val pillColor by animateColorAsState(
+                        targetValue = if (selected) {
+                            MaterialTheme.colorScheme.primary.copy(alpha = if (darkTheme) 0.24f else 0.15f)
+                        } else {
+                            Color.Transparent
+                        },
+                        animationSpec = tween(durationMillis = 180, easing = FluidEaseOut),
+                        label = "navPillColor"
+                    )
+                    val contentColor by animateColorAsState(
+                        targetValue = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        animationSpec = tween(durationMillis = 180, easing = FluidEaseOut),
+                        label = "navContentColor"
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp)
+                            .tactilePressScale(interactionSource, pressedScale = 0.96f)
+                            .clip(RoundedCornerShape(22.dp))
+                            .background(pillColor)
+                            .clickable(
+                                interactionSource = interactionSource,
+                                indication = null,
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(destination)
+                                }
+                            ),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = destination.icon,
+                            contentDescription = stringResource(destination.labelRes),
+                            tint = contentColor,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(destination.labelRes),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = contentColor,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
         }
     }
