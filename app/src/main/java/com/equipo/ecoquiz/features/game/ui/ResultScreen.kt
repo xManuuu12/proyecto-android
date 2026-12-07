@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +32,8 @@ fun ResultScreen(
     correct: Int,
     total: Int,
     onPlayAgain: () -> Unit,
-    onViewRanking: () -> Unit
+    onViewRanking: () -> Unit,
+    onBackToHome: (() -> Unit)? = null
 ) {
     Scaffold { innerPadding ->
         Column(
@@ -85,6 +87,15 @@ fun ResultScreen(
                     .height(52.dp)
             ) {
                 Text(stringResource(R.string.play_again))
+            }
+            if (onBackToHome != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                TextButton(
+                    onClick = onBackToHome,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.back_to_home))
+                }
             }
         }
     }
