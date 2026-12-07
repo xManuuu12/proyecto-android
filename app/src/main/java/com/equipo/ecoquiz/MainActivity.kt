@@ -8,11 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -26,9 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -59,9 +57,12 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.equipo.ecoquiz.core.di.AppContainer
-import com.equipo.ecoquiz.core.theme.EcoGlassBackground
+import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.EcoQuizTheme
-import com.equipo.ecoquiz.core.theme.FluidEaseOut
+import com.equipo.ecoquiz.core.theme.ElyaAqua
+import com.equipo.ecoquiz.core.theme.ElyaAquaBright
+import com.equipo.ecoquiz.core.theme.ElyaCanvas
+import com.equipo.ecoquiz.core.theme.ElyaEaseOut
 import com.equipo.ecoquiz.core.theme.tactilePressScale
 import com.equipo.ecoquiz.features.auth.AuthViewModel
 import com.equipo.ecoquiz.features.auth.User
@@ -80,9 +81,9 @@ private enum class BottomNavDestination(
     @StringRes val labelRes: Int,
     val icon: ImageVector
 ) {
-    HOME("home", R.string.nav_home, Icons.Default.Home),
-    RANKING("ranking", R.string.nav_ranking, Icons.Default.EmojiEvents),
-    PROFILE("profile", R.string.nav_profile, Icons.Default.Person)
+    HOME("home", R.string.nav_home, Icons.Outlined.Home),
+    RANKING("ranking", R.string.nav_ranking, Icons.Outlined.EmojiEvents),
+    PROFILE("profile", R.string.nav_profile, Icons.Outlined.Person)
 }
 
 class MainActivity : ComponentActivity() {
@@ -136,7 +137,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
     val bottomBarRoutes = remember { BottomNavDestination.entries.map { it.route }.toSet() }
     val showBottomBar = currentRoute in bottomBarRoutes
 
-    EcoGlassBackground {
+    ElyaCanvas {
         NavHost(
             navController = navController,
             startDestination = "login",
@@ -285,7 +286,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
         }
 
         if (showBottomBar) {
-            FloatingGlassNavBar(
+            ElyaBottomNavBar(
                 currentRoute = currentRoute,
                 onSelect = { destination ->
                     if (currentRoute != destination.route) {
@@ -305,83 +306,40 @@ private fun EcoQuizNavGraph(container: AppContainer) {
 }
 
 /**
- * Floating translucent glass dock inspired by apple-design (translucent chrome with
- * bright top specular border, soft scroll-edge fade underneath, and tactile 0.97 press feedback).
+ * Elya UI Kit signature vibrant aqua-teal rounded bottom bar with crisp white icons
+ * and translucent white active pill indicator (>=48dp touch targets).
  */
 @Composable
-private fun FloatingGlassNavBar(
+private fun ElyaBottomNavBar(
     currentRoute: String?,
     onSelect: (BottomNavDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val darkTheme = isSystemInDarkTheme()
     val haptics = LocalHapticFeedback.current
-    val dockShape = RoundedCornerShape(30.dp)
+    val barShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
 
-    val edgeFadeColor = if (darkTheme) Color(0xFF07140E) else Color(0xFFE6F2EC)
-    val dockFill = if (darkTheme) {
-        Brush.verticalGradient(
-            listOf(
-                Color(0xFF172D23).copy(alpha = 0.88f),
-                Color(0xFF0C1B14).copy(alpha = 0.92f)
-            )
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(
-                Color.White.copy(alpha = 0.88f),
-                Color(0xFFF1F8F4).copy(alpha = 0.82f)
-            )
-        )
-    }
-    val dockBorder = if (darkTheme) {
-        Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.06f))
-        )
-    } else {
-        Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.35f))
-        )
-    }
-    val shadowColor = if (darkTheme) {
-        Color.Black.copy(alpha = 0.55f)
-    } else {
-        Color(0xFF0A3220).copy(alpha = 0.16f)
-    }
-
-    Box(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.Transparent,
-                        edgeFadeColor.copy(alpha = 0.85f)
-                    )
-                )
-            )
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
+            .shadow(
+                elevation = 16.dp,
+                shape = barShape,
+                ambientColor = ElyaAqua.copy(alpha = 0.35f),
+                spotColor = ElyaAqua.copy(alpha = 0.35f)
+            ),
+        shape = barShape,
+        color = Color.Transparent
     ) {
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .shadow(
-                    elevation = 16.dp,
-                    shape = dockShape,
-                    ambientColor = shadowColor,
-                    spotColor = shadowColor
-                ),
-            shape = dockShape,
-            color = Color.Transparent,
-            border = BorderStroke(1.dp, dockBorder)
+                .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
             Row(
-                modifier = Modifier
-                    .background(dockFill)
-                    .padding(horizontal = 8.dp, vertical = 7.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BottomNavDestination.entries.forEach { destination ->
@@ -389,29 +347,21 @@ private fun FloatingGlassNavBar(
                     val interactionSource = remember { MutableInteractionSource() }
                     val pillColor by animateColorAsState(
                         targetValue = if (selected) {
-                            MaterialTheme.colorScheme.primary.copy(alpha = if (darkTheme) 0.24f else 0.15f)
+                            Color.White.copy(alpha = 0.22f)
                         } else {
                             Color.Transparent
                         },
-                        animationSpec = tween(durationMillis = 180, easing = FluidEaseOut),
-                        label = "navPillColor"
+                        animationSpec = tween(durationMillis = 160, easing = ElyaEaseOut),
+                        label = "elyaNavPill"
                     )
-                    val contentColor by animateColorAsState(
-                        targetValue = if (selected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        animationSpec = tween(durationMillis = 180, easing = FluidEaseOut),
-                        label = "navContentColor"
-                    )
+                    val contentTint = if (selected) Color.White else Color.White.copy(alpha = 0.78f)
 
                     Row(
                         modifier = Modifier
                             .weight(1f)
-                            .height(46.dp)
+                            .height(48.dp)
                             .tactilePressScale(interactionSource, pressedScale = 0.96f)
-                            .clip(RoundedCornerShape(22.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(pillColor)
                             .clickable(
                                 interactionSource = interactionSource,
@@ -427,15 +377,15 @@ private fun FloatingGlassNavBar(
                         Icon(
                             imageVector = destination.icon,
                             contentDescription = stringResource(destination.labelRes),
-                            tint = contentColor,
-                            modifier = Modifier.size(20.dp)
+                            tint = contentTint,
+                            modifier = Modifier.size(EcoIconSize.Md)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(destination.labelRes),
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            color = contentColor,
+                            color = contentTint,
                             maxLines = 1
                         )
                     }

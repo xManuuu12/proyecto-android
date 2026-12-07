@@ -1,9 +1,6 @@
 package com.equipo.ecoquiz.features.home.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,35 +13,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.Logout
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.equipo.ecoquiz.R
-import com.equipo.ecoquiz.core.theme.EcoGreen
-import com.equipo.ecoquiz.core.theme.EcoTeal
-import com.equipo.ecoquiz.core.theme.GlassCard
-import com.equipo.ecoquiz.core.theme.StaggeredGlassEntrance
-import com.equipo.ecoquiz.core.theme.tactilePressScale
+import com.equipo.ecoquiz.core.theme.EcoIconSize
+import com.equipo.ecoquiz.core.theme.ElyaAqua
+import com.equipo.ecoquiz.core.theme.ElyaAquaBright
+import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.features.auth.User
 import com.equipo.ecoquiz.features.home.EcoRank
 
@@ -59,8 +54,6 @@ fun ProfileScreen(
     val rank = EcoRank.fromXp(totalXp)
     val initial = user.name.trim().firstOrNull()?.uppercaseChar()?.toString() ?: "E"
     val isGuest = user.id == "guest" || user.email.isBlank()
-    val haptics = LocalHapticFeedback.current
-    val signOutInteraction = remember { MutableInteractionSource() }
 
     Column(
         modifier = modifier
@@ -68,160 +61,184 @@ fun ProfileScreen(
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(top = 18.dp, bottom = 118.dp),
+            .padding(top = 16.dp, bottom = 112.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        StaggeredGlassEntrance(delayMillis = 0) {
-            Text(
-                text = stringResource(R.string.profile_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
+        Text(
+            text = stringResource(R.string.profile_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth()
+        )
 
-        StaggeredGlassEntrance(delayMillis = 45) {
-            GlassCard(
+        // Elya Profile Header Card
+        ElyaCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            elevation = 10.dp,
+            contentPadding = PaddingValues(vertical = 24.dp, horizontal = 20.dp)
+        ) {
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(26.dp),
-                accentColor = MaterialTheme.colorScheme.primary,
-                selected = true,
-                elevation = 12.dp,
-                contentPadding = PaddingValues(22.dp)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Box(
+                    modifier = Modifier
+                        .size(78.dp)
+                        .clip(CircleShape)
+                        .background(Brush.linearGradient(listOf(ElyaAquaBright, ElyaAqua))),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(82.dp)
-                            .clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(EcoGreen, EcoTeal))),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = initial,
-                            style = MaterialTheme.typography.displaySmall,
-                            color = Color.White
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(2.dp))
-
                     Text(
-                        text = user.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = initial,
+                        style = MaterialTheme.typography.displaySmall,
+                        color = Color.White
                     )
-                    if (user.email.isNotBlank()) {
-                        Text(
-                            text = user.email,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                }
 
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.30f))
-                    ) {
-                        Text(
-                            text = stringResource(
-                                if (isGuest) R.string.profile_guest_badge else R.string.profile_google_badge
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                        )
-                    }
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = user.name,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (user.email.isNotBlank()) {
+                    Text(
+                        text = user.email,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isGuest) R.string.profile_guest_badge else R.string.profile_google_badge
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                    )
                 }
             }
         }
 
-        StaggeredGlassEntrance(delayMillis = 85) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                GlassStatTile(
-                    label = stringResource(R.string.profile_total_xp),
-                    value = stringResource(R.string.home_xp_label, totalXp),
-                    modifier = Modifier.weight(1f)
-                )
-                GlassStatTile(
-                    label = stringResource(R.string.profile_games_label),
-                    value = gamesPlayed.toString(),
-                    modifier = Modifier.weight(1f)
-                )
-            }
+        // Clean metrics row
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            ProfileMetricCard(
+                label = stringResource(R.string.profile_total_xp),
+                value = stringResource(R.string.home_xp_label, totalXp),
+                modifier = Modifier.weight(1f)
+            )
+            ProfileMetricCard(
+                label = stringResource(R.string.profile_games_label),
+                value = gamesPlayed.toString(),
+                modifier = Modifier.weight(1f)
+            )
         }
 
-        StaggeredGlassEntrance(delayMillis = 120) {
-            GlassCard(
+        // Elya settings-style clean list card (Rank + Sign Out)
+        ElyaCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            elevation = 6.dp,
+            contentPadding = PaddingValues(vertical = 6.dp, horizontal = 16.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.WorkspacePremium,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(EcoIconSize.Sm)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.profile_current_rank),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Text(
+                    text = stringResource(rank.titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            ElyaCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                elevation = 6.dp,
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 16.dp)
+                shape = RoundedCornerShape(14.dp),
+                elevation = 0.dp,
+                contentPadding = PaddingValues(vertical = 12.dp),
+                onClick = onSignOut
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.profile_current_rank),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(rank.titleRes),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-        }
-
-        StaggeredGlassEntrance(delayMillis = 155) {
-            GlassCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .tactilePressScale(signOutInteraction, pressedScale = 0.97f),
-                shape = RoundedCornerShape(18.dp),
-                elevation = 4.dp,
-                contentPadding = PaddingValues(0.dp)
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .clickable(
-                            interactionSource = signOutInteraction,
-                            indication = null,
-                            onClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSignOut()
-                            }
-                        ),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.Logout,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(EcoIconSize.Sm)
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.profile_sign_out),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                     Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(19.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.profile_sign_out),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.error
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(EcoIconSize.Md)
                     )
                 }
             }
@@ -230,16 +247,16 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun GlassStatTile(
+private fun ProfileMetricCard(
     label: String,
     value: String,
     modifier: Modifier = Modifier
 ) {
-    GlassCard(
+    ElyaCard(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(18.dp),
         elevation = 6.dp,
-        contentPadding = PaddingValues(vertical = 18.dp, horizontal = 14.dp)
+        contentPadding = PaddingValues(vertical = 16.dp, horizontal = 14.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -249,12 +266,11 @@ private fun GlassStatTile(
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
                 text = label.uppercase(),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }

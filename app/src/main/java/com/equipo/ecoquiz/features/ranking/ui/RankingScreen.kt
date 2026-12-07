@@ -19,8 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,10 +35,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.equipo.ecoquiz.R
-import com.equipo.ecoquiz.core.theme.GlassCard
+import com.equipo.ecoquiz.core.theme.EcoIconSize
+import com.equipo.ecoquiz.core.theme.ElyaCard
+import com.equipo.ecoquiz.core.theme.ElyaPrimaryButton
 import com.equipo.ecoquiz.features.ranking.RankingViewModel
 
-private val PodiumGold = Color(0xFFF59E0B)
+private val PodiumGold = Color(0xFFEAB308)
 private val PodiumSilver = Color(0xFF94A3B8)
 private val PodiumBronze = Color(0xFFD97706)
 
@@ -56,7 +57,7 @@ fun RankingScreen(
             .fillMaxSize()
             .statusBarsPadding()
             .padding(horizontal = 20.dp)
-            .padding(top = 18.dp)
+            .padding(top = 16.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -68,17 +69,17 @@ fun RankingScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 if (showBackButton) {
-                    GlassCard(
+                    ElyaCard(
                         shape = CircleShape,
                         elevation = 4.dp,
-                        contentPadding = PaddingValues(10.dp),
+                        contentPadding = PaddingValues(12.dp),
                         onClick = onBack
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back),
                             tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(EcoIconSize.Md)
                         )
                     }
                 }
@@ -89,17 +90,17 @@ fun RankingScreen(
                 )
             }
 
-            GlassCard(
+            ElyaCard(
                 shape = CircleShape,
                 elevation = 4.dp,
-                contentPadding = PaddingValues(10.dp),
+                contentPadding = PaddingValues(12.dp),
                 onClick = { viewModel.refresh() }
             ) {
                 Icon(
-                    imageVector = Icons.Default.Refresh,
+                    imageVector = Icons.Outlined.Refresh,
                     contentDescription = stringResource(R.string.refresh),
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(EcoIconSize.Md)
                 )
             }
         }
@@ -109,38 +110,46 @@ fun RankingScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             when {
                 state.isLoading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.align(Alignment.Center)
+                    )
                 }
 
                 state.error != null -> {
-                    GlassCard(
-                        modifier = Modifier.align(Alignment.Center),
-                        shape = RoundedCornerShape(22.dp)
+                    ElyaCard(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.Center),
+                        shape = RoundedCornerShape(20.dp),
+                        contentPadding = PaddingValues(20.dp)
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             Text(
                                 text = state.error ?: "",
                                 color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyLarge
+                                style = MaterialTheme.typography.bodyMedium
                             )
-                            Button(onClick = { viewModel.refresh() }) {
-                                Text(stringResource(R.string.retry))
-                            }
+                            ElyaPrimaryButton(
+                                text = stringResource(R.string.retry),
+                                onClick = { viewModel.refresh() }
+                            )
                         }
                     }
                 }
 
                 state.scores.isEmpty() -> {
-                    GlassCard(
+                    ElyaCard(
                         modifier = Modifier.align(Alignment.Center),
-                        shape = RoundedCornerShape(22.dp)
+                        shape = RoundedCornerShape(20.dp),
+                        contentPadding = PaddingValues(24.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.ranking_empty),
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -151,24 +160,24 @@ fun RankingScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         contentPadding = PaddingValues(
                             top = 2.dp,
-                            bottom = if (showBackButton) 24.dp else 118.dp
+                            bottom = if (showBackButton) 24.dp else 112.dp
                         ),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         itemsIndexed(state.scores) { index, score ->
-                            val podiumColor = when (index) {
-                                0 -> PodiumGold
+                            val isLeader = index == 0
+                            val badgeTint = when (index) {
+                                0 -> Color.White
                                 1 -> PodiumSilver
                                 2 -> PodiumBronze
-                                else -> null
+                                else -> MaterialTheme.colorScheme.primary
                             }
-                            GlassCard(
+                            ElyaCard(
                                 modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(18.dp),
-                                accentColor = podiumColor,
-                                selected = index == 0,
-                                elevation = if (index < 3) 8.dp else 4.dp,
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 13.dp)
+                                shape = RoundedCornerShape(16.dp),
+                                highlighted = isLeader,
+                                elevation = if (isLeader) 10.dp else 5.dp,
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
@@ -181,11 +190,16 @@ fun RankingScreen(
                                     ) {
                                         Box(
                                             modifier = Modifier
-                                                .size(34.dp)
+                                                .size(36.dp)
                                                 .clip(CircleShape)
                                                 .background(
-                                                    (podiumColor ?: MaterialTheme.colorScheme.primary)
-                                                        .copy(alpha = if (podiumColor != null) 0.18f else 0.12f)
+                                                    if (isLeader) {
+                                                        Color.White.copy(alpha = 0.22f)
+                                                    } else if (index == 1 || index == 2) {
+                                                        badgeTint.copy(alpha = 0.16f)
+                                                    } else {
+                                                        MaterialTheme.colorScheme.primaryContainer
+                                                    }
                                                 ),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -193,20 +207,20 @@ fun RankingScreen(
                                                 text = "#${index + 1}",
                                                 style = MaterialTheme.typography.labelLarge,
                                                 fontWeight = FontWeight.Bold,
-                                                color = podiumColor ?: MaterialTheme.colorScheme.primary
+                                                color = if (isLeader) Color.White else badgeTint
                                             )
                                         }
                                         Text(
                                             text = score.userName,
                                             style = MaterialTheme.typography.titleSmall,
-                                            color = MaterialTheme.colorScheme.onSurface
+                                            color = if (isLeader) Color.White else MaterialTheme.colorScheme.onSurface
                                         )
                                     }
                                     Text(
                                         text = stringResource(R.string.points_short, score.points),
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = podiumColor ?: MaterialTheme.colorScheme.primary
+                                        color = if (isLeader) Color.White else MaterialTheme.colorScheme.primary
                                     )
                                 }
                             }
