@@ -54,6 +54,8 @@
     <string name="back_to_home">Volver al inicio</string>
     <string name="ranking_title">Top 10 Ranking</string>
     <string name="ranking_empty">Aún no hay puntuaciones registradas.</string>
+    <string name="ranking_load_error">No se pudo cargar el ranking. Inténtalo de nuevo.</string>
+    <string name="ranking_network_error">Sin conexión a internet. Verifica tu red e inténtalo de nuevo.</string>
     <string name="points_short">%1$d pts</string>
     <string name="back">Volver</string>
     <string name="refresh">Actualizar</string>

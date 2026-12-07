@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -33,6 +34,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.equipo.ecoquiz.R
 import com.equipo.ecoquiz.core.theme.EcoIconSize
@@ -51,6 +53,10 @@ fun RankingScreen(
     showBackButton: Boolean = true
 ) {
     val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.refresh(force = false)
+    }
 
     Column(
         modifier = Modifier
@@ -116,7 +122,9 @@ fun RankingScreen(
                     )
                 }
 
-                state.error != null -> {
+                state.hasError -> {
+                    val errorMessage = state.errorResId?.let { stringResource(it) }
+                        ?: state.error.orEmpty()
                     ElyaCard(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -125,13 +133,15 @@ fun RankingScreen(
                         contentPadding = PaddingValues(20.dp)
                     ) {
                         Column(
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
                             Text(
-                                text = state.error ?: "",
+                                text = errorMessage,
                                 color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center
                             )
                             ElyaPrimaryButton(
                                 text = stringResource(R.string.retry),
