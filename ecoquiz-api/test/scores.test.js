@@ -2,6 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   createScoresPostHandler,
+  createScoresXpPatchHandler,
+  createPlayerProgressGetHandler,
   createScoresGetHandler,
   consolidateTopScores,
   normalizeAccountKey
@@ -129,4 +131,66 @@ test('GET /api/scores returns unique accounts ordered descending by best score',
   assert.equal(res.body[0].points, 110);
   assert.equal(res.body[1].userName, 'Sofia');
   assert.equal(res.body[1].points, 100);
+});
+
+test('consolidateTopScores ignores unranked XP-only docs and exposes max totalXp for rank badge', () => {
+  const docs = [
+    { userId: 'sub-1', userName: 'Manuel', points: 140, totalXp: 340, hasRankedScore: true, createdAt: '2026-12-01T10:00:00Z' },
+    { userId: 'sub-2', userName: 'ClassicOnly', points: 0, totalXp: 500, hasRankedScore: false, createdAt: '2026-12-01T11:00:00Z' }
+  ];
+
+  const top = consolidateTopScores(docs, 10);
+
+  assert.equal(top.length, 1);
+  assert.equal(top[0].userName, 'Manuel');
+  assert.equal(top[0].points, 140);
+  assert.equal(top[0].totalXp, 340);
+});
+
+test('PATCH /api/scores/xp syncs totalXp and gamesPlayed without requiring ranked score', async () => {
+  let received = null;
+  const handler = createScoresXpPatchHandler({
+    upsertProgress: async (data) => {
+      received = data;
+      return { ...data, points: 140, hasRankedScore: true };
+    }
+  });
+  const res = createMockRes();
+
+  await handler({ body: { userId: 'sub-1', userName: 'Manuel', totalXp: 350, gamesPlayed: 5 } }, res);
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(received.userId, 'sub-1');
+  assert.equal(received.totalXp, 350);
+  assert.equal(received.gamesPlayed, 5);
+  assert.equal(res.body.totalXp, 350);
+  assert.equal(res.body.bestScore, 140);
+});
+
+test('GET /api/scores/profile/:userId returns stored progress or zeroes when new', async () => {
+  const foundHandler = createPlayerProgressGetHandler({
+    findByUserId: async () => ({
+      userId: 'sub-1',
+      userName: 'Manuel',
+      points: 140,
+      totalXp: 350,
+      gamesPlayed: 6,
+      hasRankedScore: true
+    })
+  });
+  const res1 = createMockRes();
+  await foundHandler({ params: { userId: 'sub-1' } }, res1);
+  assert.equal(res1.statusCode, 200);
+  assert.equal(res1.body.totalXp, 350);
+  assert.equal(res1.body.gamesPlayed, 6);
+  assert.equal(res1.body.bestScore, 140);
+
+  const emptyHandler = createPlayerProgressGetHandler({
+    findByUserId: async () => null
+  });
+  const res2 = createMockRes();
+  await emptyHandler({ params: { userId: 'sub-new' } }, res2);
+  assert.equal(res2.statusCode, 200);
+  assert.equal(res2.body.totalXp, 0);
+  assert.equal(res2.body.gamesPlayed, 0);
 });

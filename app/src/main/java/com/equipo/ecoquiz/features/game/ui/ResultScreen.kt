@@ -42,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,12 +57,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.equipo.ecoquiz.R
+import com.equipo.ecoquiz.core.audio.AndroidSoundEffectPlayer
+import com.equipo.ecoquiz.core.audio.AnswerSoundDispatcher
 import com.equipo.ecoquiz.core.theme.ElyaAqua
 import com.equipo.ecoquiz.core.theme.ElyaAquaBright
 import com.equipo.ecoquiz.core.theme.ElyaCard
@@ -79,11 +83,26 @@ fun ResultScreen(
     total: Int,
     isEndless: Boolean = false,
     leveledUpRank: EcoRank? = null,
+    soundEnabled: Boolean = true,
     onPlayAgain: () -> Unit,
     onViewRanking: () -> Unit,
     onBackToHome: (() -> Unit)? = null
 ) {
     var showLevelUpOverlay by remember(leveledUpRank) { mutableStateOf(leveledUpRank != null) }
+
+    if (leveledUpRank != null) {
+        val context = LocalContext.current
+        val soundPlayer = remember(context) { AndroidSoundEffectPlayer(context) }
+        val dispatcher = remember(soundPlayer) { AnswerSoundDispatcher(soundPlayer) }
+
+        DisposableEffect(soundPlayer) {
+            onDispose { soundPlayer.release() }
+        }
+
+        LaunchedEffect(leveledUpRank, soundEnabled) {
+            dispatcher.onLevelUp(leveledUp = true, soundEnabled = soundEnabled)
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
