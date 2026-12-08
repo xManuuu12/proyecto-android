@@ -55,6 +55,7 @@ import com.equipo.ecoquiz.features.game.GameViewModel
 fun GameScreen(
     vm: GameViewModel,
     userName: String,
+    userId: String? = null,
     onOpenRanking: () -> Unit,
     onFinish: (score: Int, correct: Int, total: Int) -> Unit
 ) {
@@ -215,7 +216,7 @@ fun GameScreen(
                 }
 
                 Button(
-                    onClick = { vm.answer(index, userName) },
+                    onClick = { vm.answer(index, userName, userId) },
                     enabled = selected == null,
                     shape = RoundedCornerShape(16.dp),
                     border = border,

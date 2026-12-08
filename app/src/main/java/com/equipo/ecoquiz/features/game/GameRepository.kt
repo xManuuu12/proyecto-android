@@ -43,9 +43,9 @@ class GameRepository(
         return QuestionsResult(questions = fallback, isOffline = true)
     }
 
-    suspend fun sendScore(userName: String, points: Int): Boolean {
+    suspend fun sendScore(userName: String, points: Int, userId: String? = null): Boolean {
         return try {
-            api.postScore(ScoreRequest(userName = userName, points = points))
+            api.postScore(ScoreRequest(userName = userName, points = points, userId = userId))
             true
         } catch (_: Exception) {
             false

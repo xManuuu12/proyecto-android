@@ -44,7 +44,7 @@ class GameViewModel(
         }
     }
 
-    fun answer(index: Int, userName: String) {
+    fun answer(index: Int, userName: String, userId: String? = null) {
         val currentState = _state.value
         if (currentState.selectedOption != null || currentState.finished) return
 
@@ -65,7 +65,7 @@ class GameViewModel(
             delay(650)
             val next = currentState.current + 1
             if (next >= currentState.questions.size) {
-                val synced = repo.sendScore(userName, newScore)
+                val synced = repo.sendScore(userName, newScore, userId)
                 _state.update {
                     it.copy(
                         selectedOption = null,

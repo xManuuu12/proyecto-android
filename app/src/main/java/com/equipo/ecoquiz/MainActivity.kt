@@ -188,9 +188,17 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                 val gameVm: GameViewModel = viewModel(
                     factory = GameViewModel.factory(container.gameRepository, category)
                 )
+                val accountId = currentUser?.let { u ->
+                    if (u.id == "guest" || u.id.isBlank()) {
+                        "guest:${userName.trim().lowercase()}"
+                    } else {
+                        u.id
+                    }
+                } ?: "guest:${userName.trim().lowercase()}"
                 GameScreen(
                     vm = gameVm,
                     userName = userName,
+                    userId = accountId,
                     onOpenRanking = {
                         navController.navigate(BottomNavDestination.RANKING.route) {
                             launchSingleTop = true

@@ -1,9 +1,11 @@
 const mongoose = require('mongoose');
 
 const scoreSchema = new mongoose.Schema({
+  userId: { type: String, trim: true, index: true },
   userName: { type: String, required: true, trim: true },
   points: { type: Number, required: true, min: 0 },
-  createdAt: { type: Date, default: Date.now }
+  createdAt: { type: Date, default: Date.now },
+  updatedAt: { type: Date, default: Date.now }
 });
 
 module.exports = mongoose.models.Score || mongoose.model('Score', scoreSchema);

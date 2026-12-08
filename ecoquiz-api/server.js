@@ -325,7 +325,7 @@ app.get('/api/questions', createQuestionsHandler());
  * @swagger
  * /api/scores:
  *   post:
- *     summary: Guarda la puntuación de una partida
+ *     summary: Acumula la puntuación de una partida para la cuenta del jugador
  *     requestBody:
  *       required: true
  *       content:
@@ -334,34 +334,138 @@ app.get('/api/questions', createQuestionsHandler());
  *             type: object
  *             required: [userName, points]
  *             properties:
+ *               userId:
+ *                 type: string
+ *                 description: Identificador único de la cuenta (Google sub o guest:<nombre>)
  *               userName:
  *                 type: string
  *               points:
  *                 type: integer
  *     responses:
  *       201:
- *         description: Puntuación guardada
+ *         description: Puntuación acumulada guardada
  *   get:
- *     summary: Obtiene el Top 10 del ranking ordenado por puntos
+ *     summary: Obtiene el Top 10 del ranking (1 entrada por cuenta, ordenada por XP acumulada)
  *     responses:
  *       200:
- *         description: Lista ordenada por puntos descendentes
+ *         description: Lista única por cuenta ordenada por puntos descendentes
  */
+function normalizeAccountKey({ userId, userName } = {}) {
+  const cleanId = typeof userId === 'string' ? userId.trim() : '';
+  if (cleanId.length > 0) return cleanId;
+  return `name:${String(userName || '').trim().toLowerCase()}`;
+}
+
+function consolidateTopScores(docs, limit = 10) {
+  const userIdsByName = new Map();
+  for (const doc of docs || []) {
+    const cleanId = typeof doc?.userId === 'string' ? doc.userId.trim() : '';
+    const normName = String(doc?.userName || '').trim().toLowerCase();
+    if (cleanId && normName) {
+      if (!userIdsByName.has(normName)) userIdsByName.set(normName, new Set());
+      userIdsByName.get(normName).add(cleanId);
+    }
+  }
+
+  const accounts = new Map();
+  for (const doc of docs || []) {
+    const cleanName = String(doc?.userName || '').trim();
+    if (!cleanName) continue;
+    const normName = cleanName.toLowerCase();
+    const cleanId = typeof doc?.userId === 'string' ? doc.userId.trim() : '';
+    const matchedIds = userIdsByName.get(normName);
+    const canonicalKey =
+      cleanId ||
+      (matchedIds && matchedIds.size === 1 ? Array.from(matchedIds)[0] : `name:${normName}`);
+
+    const pts = typeof doc.points === 'number' && Number.isFinite(doc.points) ? doc.points : 0;
+    const docCreatedAt = doc.createdAt || null;
+    const docUpdatedAt = doc.updatedAt || docCreatedAt || null;
+
+    const current = accounts.get(canonicalKey);
+    if (!current) {
+      accounts.set(canonicalKey, {
+        userId: cleanId || (canonicalKey.startsWith('name:') ? undefined : canonicalKey),
+        userName: cleanName,
+        points: pts,
+        createdAt: docCreatedAt,
+        _latestAt: docUpdatedAt
+      });
+    } else {
+      current.points += pts;
+      if (!current.userId && cleanId) current.userId = cleanId;
+      if (docCreatedAt && (!current.createdAt || new Date(docCreatedAt) < new Date(current.createdAt))) {
+        current.createdAt = docCreatedAt;
+      }
+      if (docUpdatedAt && (!current._latestAt || new Date(docUpdatedAt) >= new Date(current._latestAt))) {
+        current.userName = cleanName;
+        current._latestAt = docUpdatedAt;
+      }
+    }
+  }
+
+  return Array.from(accounts.values())
+    .sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      return timeA - timeB;
+    })
+    .slice(0, limit)
+    .map(({ _latestAt, ...entry }) => entry);
+}
+
 function createScoresPostHandler({
-  createScore = (data) => Score.create(data),
+  upsertScore,
+  createScore,
   publishGameFinished = (payload) => rabbitManager.publishGameFinished(payload),
   logger = console
 } = {}) {
+  const persistScore =
+    upsertScore ||
+    createScore ||
+    (({ userId, userName, points }) =>
+      Score.findOneAndUpdate(
+        { userId },
+        {
+          $set: { userName, updatedAt: new Date() },
+          $inc: { points },
+          $setOnInsert: { userId, createdAt: new Date() }
+        },
+        { upsert: true, new: true }
+      ));
+
   return async (req, res) => {
     try {
-      const { userName, points } = req.body || {};
-      if (!userName || typeof points !== 'number') {
+      const { userId, userName, points } = req.body || {};
+      const cleanUserName = typeof userName === 'string' ? userName.trim() : '';
+      if (!cleanUserName || typeof points !== 'number' || !Number.isFinite(points) || points < 0) {
         return res.status(400).json({ error: 'userName y points son requeridos' });
       }
-      const created = await createScore({ userName, points });
+      const cleanUserId = typeof userId === 'string' && userId.trim().length > 0 ? userId.trim() : null;
+      const accountKey = normalizeAccountKey({ userId: cleanUserId, userName: cleanUserName });
+      const saved = await persistScore({
+        userId: accountKey,
+        userName: cleanUserName,
+        points
+      });
+
+      const eventPayload = cleanUserId
+        ? {
+            userId: cleanUserId,
+            userName: cleanUserName,
+            points,
+            totalPoints: saved.points,
+            createdAt: saved.createdAt
+          }
+        : {
+            userName: cleanUserName,
+            points,
+            createdAt: saved.createdAt
+          };
 
       try {
-        publishGameFinished({ userName, points, createdAt: created.createdAt });
+        publishGameFinished(eventPayload);
       } catch (rabbitErr) {
         logger.error(
           '[RabbitMQ] Error publicando en game.finished:',
@@ -369,7 +473,20 @@ function createScoresPostHandler({
         );
       }
 
-      res.status(201).json(created);
+      res.status(201).json(saved);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
+function createScoresGetHandler({
+  findAllScores = () => Score.find().lean()
+} = {}) {
+  return async (_req, res) => {
+    try {
+      const allScores = await findAllScores();
+      res.json(consolidateTopScores(allScores, 10));
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
@@ -378,14 +495,7 @@ function createScoresPostHandler({
 
 app.post('/api/scores', createScoresPostHandler());
 
-app.get('/api/scores', async (_req, res) => {
-  try {
-    const topScores = await Score.find().sort({ points: -1, createdAt: 1 }).limit(10);
-    res.json(topScores);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+app.get('/api/scores', createScoresGetHandler());
 
 const PORT = process.env.PORT || 3000;
 
@@ -425,6 +535,9 @@ module.exports = {
   createQuestionsHandler,
   createRabbitMQManager,
   createScoresPostHandler,
+  createScoresGetHandler,
+  consolidateTopScores,
+  normalizeAccountKey,
   createHealthHandler,
   initRabbitMQ
 };
