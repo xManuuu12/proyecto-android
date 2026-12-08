@@ -27,17 +27,138 @@ function connectMongoDB() {
 }
 
 // Cola opcional RabbitMQ / CloudAMQP
-let rabbitChannel = null;
-async function initRabbitMQ() {
-  if (!process.env.RABBITMQ_URL) return;
-  try {
-    const conn = await amqp.connect(process.env.RABBITMQ_URL);
-    rabbitChannel = await conn.createChannel();
-    await rabbitChannel.assertQueue('game.finished', { durable: true });
-    console.log('CloudAMQP (RabbitMQ) conectado');
-  } catch (err) {
-    console.error('No se pudo conectar a RabbitMQ:', err.message);
+const GAME_FINISHED_QUEUE = 'game.finished';
+
+function sanitizeRabbitErrorMessage(message) {
+  return String(message || 'unknown error').replace(/amqps?:\/\/[^\s@]+@/gi, 'amqp://[REDACTED]@');
+}
+
+function createRabbitMQManager({
+  connect = (url) => amqp.connect(url),
+  getUrl = () => process.env.RABBITMQ_URL,
+  queueName = GAME_FINISHED_QUEUE,
+  logger = console
+} = {}) {
+  let connection = null;
+  let channel = null;
+  let status = 'disabled';
+  let publishedCount = 0;
+  let processedCount = 0;
+  let failedCount = 0;
+  let lastProcessedAt = null;
+
+  const markDisconnected = () => {
+    channel = null;
+    status = 'disconnected';
+  };
+
+  async function init() {
+    const url = (getUrl() || '').trim();
+    if (!url) {
+      status = 'disabled';
+      return { connected: false, status };
+    }
+
+    try {
+      const conn = await connect(url);
+      connection = conn;
+
+      if (typeof conn.on === 'function') {
+        conn.on('error', (err) => {
+          markDisconnected();
+          logger.error('[RabbitMQ] Error en la conexión:', sanitizeRabbitErrorMessage(err?.message));
+        });
+        conn.on('close', () => {
+          markDisconnected();
+        });
+      }
+
+      const ch = await conn.createChannel();
+      if (typeof ch.on === 'function') {
+        ch.on('error', (err) => {
+          markDisconnected();
+          logger.error('[RabbitMQ] Error en el canal:', sanitizeRabbitErrorMessage(err?.message));
+        });
+        ch.on('close', () => {
+          markDisconnected();
+        });
+      }
+
+      await ch.assertQueue(queueName, { durable: true });
+      await ch.consume(queueName, (msg) => {
+        if (!msg) return;
+        try {
+          const payload = JSON.parse(msg.content.toString());
+          processedCount += 1;
+          lastProcessedAt = new Date().toISOString();
+          logger.log('[RabbitMQ] Partida finalizada:', payload);
+          ch.ack(msg);
+        } catch (err) {
+          failedCount += 1;
+          logger.error(`[RabbitMQ] Error procesando mensaje de ${queueName}:`, err.message);
+          if (typeof ch.nack === 'function') {
+            ch.nack(msg, false, false);
+          }
+        }
+      });
+
+      channel = ch;
+      status = 'connected';
+      logger.log(`CloudAMQP (RabbitMQ) conectado y escuchando cola ${queueName}`);
+      return { connected: true, status };
+    } catch (err) {
+      markDisconnected();
+      logger.error('No se pudo conectar a RabbitMQ:', sanitizeRabbitErrorMessage(err?.message));
+      return { connected: false, status };
+    }
   }
+
+  function publishGameFinished(payload) {
+    if (!channel) return false;
+    try {
+      const ok = channel.sendToQueue(
+        queueName,
+        Buffer.from(JSON.stringify(payload)),
+        { persistent: true }
+      );
+      publishedCount += 1;
+      logger.log(`[RabbitMQ] Evento publicado en ${queueName}:`, payload);
+      return ok !== false;
+    } catch (err) {
+      logger.error(`[RabbitMQ] Error publicando en ${queueName}:`, sanitizeRabbitErrorMessage(err?.message));
+      return false;
+    }
+  }
+
+  function getStatus() {
+    return {
+      status,
+      queue: queueName,
+      publishedCount,
+      processedCount,
+      failedCount,
+      lastProcessedAt
+    };
+  }
+
+  async function close() {
+    try {
+      if (channel && typeof channel.close === 'function') await channel.close();
+      if (connection && typeof connection.close === 'function') await connection.close();
+    } catch (err) {
+      logger.error('[RabbitMQ] Error cerrando conexión:', sanitizeRabbitErrorMessage(err?.message));
+    } finally {
+      markDisconnected();
+      connection = null;
+    }
+  }
+
+  return { init, publishGameFinished, getStatus, close };
+}
+
+const rabbitManager = createRabbitMQManager();
+function initRabbitMQ() {
+  return rabbitManager.init();
 }
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_WEB_CLIENT_ID);
@@ -90,28 +211,36 @@ function createGoogleAuthHandler({
   };
 }
 
-/**
- * @swagger
- * /health:
- *   get:
- *     summary: Verifica que el servidor esté activo
- *     responses:
- *       200:
- *         description: Estado OK
- */
-app.get('/health', (_req, res) => {
+function createHealthHandler({
+  getDbReadyState = () => mongoose.connection.readyState,
+  getRabbitStatus = () => rabbitManager.getStatus()
+} = {}) {
   const dbStates = {
     0: 'disconnected',
     1: 'connected',
     2: 'connecting',
     3: 'disconnecting'
   };
-  res.json({
-    status: 'ok',
-    service: 'ecoquiz-api',
-    database: dbStates[mongoose.connection.readyState] || 'unknown'
-  });
-});
+  return (_req, res) => {
+    res.json({
+      status: 'ok',
+      service: 'ecoquiz-api',
+      database: dbStates[getDbReadyState()] || 'unknown',
+      rabbitmq: getRabbitStatus()
+    });
+  };
+}
+
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Verifica que el servidor esté activo (incluye estado de MongoDB y RabbitMQ)
+ *     responses:
+ *       200:
+ *         description: Estado OK
+ */
+app.get('/health', createHealthHandler());
 
 /**
  * @swagger
@@ -218,27 +347,36 @@ app.get('/api/questions', createQuestionsHandler());
  *       200:
  *         description: Lista ordenada por puntos descendentes
  */
-app.post('/api/scores', async (req, res) => {
-  try {
-    const { userName, points } = req.body || {};
-    if (!userName || typeof points !== 'number') {
-      return res.status(400).json({ error: 'userName y points son requeridos' });
-    }
-    const created = await Score.create({ userName, points });
+function createScoresPostHandler({
+  createScore = (data) => Score.create(data),
+  publishGameFinished = (payload) => rabbitManager.publishGameFinished(payload),
+  logger = console
+} = {}) {
+  return async (req, res) => {
+    try {
+      const { userName, points } = req.body || {};
+      if (!userName || typeof points !== 'number') {
+        return res.status(400).json({ error: 'userName y points son requeridos' });
+      }
+      const created = await createScore({ userName, points });
 
-    if (rabbitChannel) {
-      rabbitChannel.sendToQueue(
-        'game.finished',
-        Buffer.from(JSON.stringify({ userName, points, createdAt: created.createdAt })),
-        { persistent: true }
-      );
-    }
+      try {
+        publishGameFinished({ userName, points, createdAt: created.createdAt });
+      } catch (rabbitErr) {
+        logger.error(
+          '[RabbitMQ] Error publicando en game.finished:',
+          sanitizeRabbitErrorMessage(rabbitErr?.message)
+        );
+      }
 
-    res.status(201).json(created);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
+      res.status(201).json(created);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
+app.post('/api/scores', createScoresPostHandler());
 
 app.get('/api/scores', async (_req, res) => {
   try {
@@ -281,4 +419,12 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, createGoogleAuthHandler, createQuestionsHandler };
+module.exports = {
+  app,
+  createGoogleAuthHandler,
+  createQuestionsHandler,
+  createRabbitMQManager,
+  createScoresPostHandler,
+  createHealthHandler,
+  initRabbitMQ
+};
