@@ -362,4 +362,34 @@ class GameViewModelTest {
         vm.useSkip()
         assertEquals(1, vm.state.value.current)
     }
+
+    @Test
+    fun `tracks currentStreak and preserves maxStreak across mistakes`() = runTest {
+        val service = FakeGameService(questionsProvider = { sampleQuestions(4) })
+        val vm = GameViewModel(GameRepository(service, InMemoryQuestionDao()))
+        advanceUntilIdle()
+
+        // 2 correct in a row -> streak 2, maxStreak 2
+        repeat(2) {
+            val q = vm.state.value.questions[vm.state.value.current]
+            vm.answer(q.correctIndex, "Manuel")
+            advanceUntilIdle()
+        }
+        assertEquals(2, vm.state.value.currentStreak)
+        assertEquals(2, vm.state.value.maxStreak)
+
+        // 1 wrong -> streak resets to 0, maxStreak remains 2
+        val q3 = vm.state.value.questions[vm.state.value.current]
+        vm.answer((q3.correctIndex + 1) % q3.options.size, "Manuel")
+        advanceUntilIdle()
+        assertEquals(0, vm.state.value.currentStreak)
+        assertEquals(2, vm.state.value.maxStreak)
+
+        // 1 correct -> streak 1, maxStreak still 2
+        val q4 = vm.state.value.questions[vm.state.value.current]
+        vm.answer(q4.correctIndex, "Manuel")
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.currentStreak)
+        assertEquals(2, vm.state.value.maxStreak)
+    }
 }

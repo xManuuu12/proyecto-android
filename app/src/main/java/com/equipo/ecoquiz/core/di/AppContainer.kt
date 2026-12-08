@@ -7,6 +7,7 @@ import com.equipo.ecoquiz.features.auth.AuthRepository
 import com.equipo.ecoquiz.features.game.GameRepository
 import com.equipo.ecoquiz.features.game.SeenQuestionsStore
 import com.equipo.ecoquiz.features.game.SeenQuestionsTracker
+import com.equipo.ecoquiz.features.profile.ProfileRepository
 import com.equipo.ecoquiz.features.ranking.RankingRepository
 
 class AppContainer(context: Context) {
@@ -25,6 +26,10 @@ class AppContainer(context: Context) {
 
     val seenQuestionsTracker: SeenQuestionsTracker by lazy {
         SeenQuestionsStore(context)
+    }
+
+    val profileRepository: ProfileRepository by lazy {
+        ProfileRepository(database.gameHistoryDao())
     }
 
     val rankingRepository: RankingRepository by lazy {

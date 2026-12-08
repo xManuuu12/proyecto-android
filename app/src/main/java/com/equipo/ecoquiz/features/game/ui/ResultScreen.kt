@@ -1,5 +1,6 @@
 package com.equipo.ecoquiz.features.game.ui
 
+import android.content.Intent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -27,11 +28,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WorkspacePremium
@@ -71,6 +75,8 @@ import com.equipo.ecoquiz.core.theme.ElyaAquaBright
 import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.core.theme.ElyaPrimaryButton
 import com.equipo.ecoquiz.features.home.EcoRank
+import com.equipo.ecoquiz.features.profile.EcoImpactCalculator
+import java.util.Locale
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -81,6 +87,7 @@ fun ResultScreen(
     score: Int,
     correct: Int,
     total: Int,
+    maxStreak: Int = 0,
     isEndless: Boolean = false,
     leveledUpRank: EcoRank? = null,
     soundEnabled: Boolean = true,
@@ -88,10 +95,25 @@ fun ResultScreen(
     onViewRanking: () -> Unit,
     onBackToHome: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
     var showLevelUpOverlay by remember(leveledUpRank) { mutableStateOf(leveledUpRank != null) }
+    val accuracyPct = EcoImpactCalculator.accuracyPercent(correct, total)
+    val roundBadge = EcoImpactCalculator.badgeForRound(correct, total)
+    val roundBadgeAccent = Color(roundBadge.accentHex)
+    val co2Formatted = String.format(Locale.US, "%.1f", EcoImpactCalculator.co2SavedKg(correct))
+    val roundBadgeTitle = stringResource(roundBadge.titleRes)
+    val shareMessage = stringResource(
+        R.string.result_share_message,
+        score,
+        correct,
+        total,
+        maxStreak,
+        co2Formatted,
+        roundBadgeTitle
+    )
+    val shareChooserTitle = stringResource(R.string.result_share_chooser)
 
     if (leveledUpRank != null) {
-        val context = LocalContext.current
         val soundPlayer = remember(context) { AndroidSoundEffectPlayer(context) }
         val dispatcher = remember(soundPlayer) { AnswerSoundDispatcher(soundPlayer) }
 
@@ -108,6 +130,7 @@ fun ResultScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(24.dp),
@@ -118,7 +141,7 @@ fun ResultScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 elevation = 12.dp,
-                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 32.dp)
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 28.dp)
             ) {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
@@ -139,7 +162,7 @@ fun ResultScreen(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(18.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = stringResource(R.string.result_title, userName),
@@ -148,8 +171,36 @@ fun ResultScreen(
                         textAlign = TextAlign.Center
                     )
 
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    // Dynamic round eco badge
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = roundBadgeAccent.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, roundBadgeAccent.copy(alpha = 0.4f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = rankIcon(roundBadge),
+                                contentDescription = null,
+                                tint = roundBadgeAccent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = "$roundBadgeTitle · ${stringResource(R.string.result_badge_label, accuracyPct)}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = roundBadgeAccent
+                            )
+                        }
+                    }
+
                     if (leveledUpRank != null) {
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         val rankAccent = Color(leveledUpRank.accentHex)
                         Surface(
                             shape = RoundedCornerShape(50),
@@ -198,22 +249,76 @@ fun ResultScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Eco impact + streak summary strip
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        ResultStatPill(
+                            label = stringResource(R.string.result_max_streak_label),
+                            value = "x$maxStreak",
+                            modifier = Modifier.weight(1f)
+                        )
+                        ResultStatPill(
+                            label = stringResource(R.string.result_co2_label),
+                            value = stringResource(R.string.result_co2_value, co2Formatted),
+                            modifier = Modifier.weight(1f)
+                        )
+                        ResultStatPill(
+                            label = stringResource(R.string.result_accuracy_label),
+                            value = "$accuracyPct%",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(22.dp))
 
                     ElyaPrimaryButton(
                         text = stringResource(R.string.view_ranking),
                         onClick = onViewRanking
                     )
 
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     OutlinedButton(
-                        onClick = onPlayAgain,
+                        onClick = {
+                            runCatching {
+                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareMessage)
+                                }
+                                context.startActivity(Intent.createChooser(sendIntent, shareChooserTitle))
+                            }
+                        },
                         shape = RoundedCornerShape(14.dp),
                         border = BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Share,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.result_share_button).uppercase(),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedButton(
+                        onClick = onPlayAgain,
+                        shape = RoundedCornerShape(14.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
                     ) {
                         Text(
                             text = stringResource(R.string.play_again).uppercase(),
@@ -448,4 +553,38 @@ private fun rankIcon(rank: EcoRank): ImageVector = when (rank) {
     EcoRank.SPROUT -> Icons.Outlined.Spa
     EcoRank.GREEN_GUARDIAN -> Icons.Outlined.VerifiedUser
     EcoRank.ECO_HERO -> Icons.Outlined.WorkspacePremium
+}
+
+@Composable
+private fun ResultStatPill(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
+    }
 }

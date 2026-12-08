@@ -50,12 +50,18 @@ import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.features.auth.User
 import com.equipo.ecoquiz.features.home.EcoAvatar
 import com.equipo.ecoquiz.features.home.EcoRank
+import com.equipo.ecoquiz.features.home.QuizCategory
+import com.equipo.ecoquiz.features.profile.EcoImpactCalculator
+import com.equipo.ecoquiz.features.profile.GameHistoryEntry
+import com.equipo.ecoquiz.features.profile.ProfileStats
+import java.util.Locale
 
 @Composable
 fun ProfileScreen(
     user: User,
     totalXp: Int,
     gamesPlayed: Int,
+    stats: ProfileStats = ProfileStats(),
     selectedAvatar: EcoAvatar = EcoAvatar.INITIAL,
     onSelectAvatar: (EcoAvatar) -> Unit = {},
     onSignOut: () -> Unit,
@@ -187,6 +193,32 @@ fun ProfileScreen(
             ProfileMetricCard(
                 label = stringResource(R.string.profile_games_label),
                 value = gamesPlayed.toString(),
+                modifier = Modifier.weight(1f)
+            )
+        }
+
+        // Room-backed performance & CO2 impact row
+        val co2Text = stringResource(
+            R.string.result_co2_value,
+            String.format(Locale.US, "%.1f", stats.totalCo2SavedKg)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            ProfileCompactStatCard(
+                label = stringResource(R.string.profile_best_score),
+                value = "${stats.bestScore}",
+                modifier = Modifier.weight(1f)
+            )
+            ProfileCompactStatCard(
+                label = stringResource(R.string.profile_best_streak),
+                value = "x${stats.bestStreak}",
+                modifier = Modifier.weight(1f)
+            )
+            ProfileCompactStatCard(
+                label = stringResource(R.string.profile_co2_saved),
+                value = co2Text,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -397,6 +429,133 @@ fun ProfileScreen(
                     modifier = Modifier.size(EcoIconSize.Md)
                 )
             }
+        }
+
+        // Recent match history stored locally in Room (works offline)
+        ElyaCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(20.dp),
+            elevation = 6.dp,
+            contentPadding = PaddingValues(16.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.profile_recent_games),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (stats.recentGames.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.profile_history_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    stats.recentGames.take(6).forEachIndexed { idx, entry ->
+                        if (idx > 0) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        }
+                        HistoryEntryRow(entry = entry)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProfileCompactStatCard(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    ElyaCard(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        elevation = 5.dp,
+        contentPadding = PaddingValues(vertical = 12.dp, horizontal = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryEntryRow(entry: GameHistoryEntry) {
+    val roundBadge = EcoImpactCalculator.badgeForRound(entry.correctCount, entry.totalQuestions)
+    val badgeColor = Color(roundBadge.accentHex)
+    val categoryLabel = when {
+        entry.isEndless -> stringResource(R.string.ranked_mode_title)
+        else -> {
+            val cat = QuizCategory.entries.firstOrNull { it.apiKey == entry.category } ?: QuizCategory.ALL
+            stringResource(cat.titleRes)
+        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = categoryLabel,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(
+                    R.string.profile_history_row_meta,
+                    entry.correctCount,
+                    entry.totalQuestions,
+                    entry.maxStreak
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.points_short, entry.score),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Text(
+                text = stringResource(roundBadge.titleRes),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Medium,
+                color = badgeColor
+            )
         }
     }
 }
