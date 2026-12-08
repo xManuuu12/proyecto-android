@@ -60,4 +60,38 @@
     <string name="back">Back</string>
     <string name="refresh">Refresh</string>
     <string name="retry">Retry</string>
+
+    <string name="level_up_title">Rank Up!</string>
+    <string name="level_up_subtitle">You reached a new eco rank</string>
+    <string name="level_up_unlocked_label">Reward unlocked</string>
+    <string name="level_up_continue">Awesome!</string>
+
+    <string name="rank_reward_seed">Initial avatar and Seed frame</string>
+    <string name="rank_reward_sprout">Sprout avatar + 50/50 lifeline in Global Ranking</string>
+    <string name="rank_reward_guardian">Shield avatar + Skip lifeline in Global Ranking</string>
+    <string name="rank_reward_hero">Crown avatar + golden Eco Hero frame</string>
+
+    <string name="profile_avatars_title">Unlockable Avatars</string>
+    <string name="profile_avatar_locked_xp">%1$d XP</string>
+    <string name="avatar_initial">Initial</string>
+    <string name="avatar_sprout">Sprout</string>
+    <string name="avatar_shield">Shield</string>
+    <string name="avatar_crown">Crown</string>
+
+    <string name="ranked_mode_title">Global Ranking Challenge</string>
+    <string name="ranked_mode_desc">Endless mixed questions · 3 lives</string>
+    <string name="ranked_mode_badge">TOP 10</string>
+    <string name="endless_question_number">Question #%1$d</string>
+    <string name="endless_lives_cd">Lives remaining: %1$d of %2$d</string>
+    <string name="result_endless_summary">You answered %1$d right in endless mode</string>
+
+    <string name="lifeline_fifty_fifty">50/50</string>
+    <string name="lifeline_skip">Skip</string>
+    <string name="lifeline_used">Used</string>
+    <string name="ranking_you_badge">You</string>
+    <string name="ranking_your_position">Your rank: #%1$d · %2$d pts</string>
+    <string name="ranking_leader_callout">Global Ranking Leader!</string>
+    <string name="ranking_points_to_next">%1$d pts behind %2$s (#%3$d)</string>
+    <string name="home_daily_streak">%1$d day streak</string>
+    <string name="home_daily_streak_one">1 day streak</string>
 </resources>

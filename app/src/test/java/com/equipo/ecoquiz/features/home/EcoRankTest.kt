@@ -15,7 +15,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -98,5 +100,57 @@ class EcoRankTest {
         assertEquals("reciclaje", requestedCategory)
         assertEquals(1, vm.state.value.questions.size)
         assertEquals("reciclaje", vm.state.value.questions.first().category)
+    }
+
+    @Test
+    fun `detectLevelUp returns new rank only when crossing threshold`() {
+        assertNull(EcoRank.detectLevelUp(0, 80))
+        assertNull(EcoRank.detectLevelUp(100, 290))
+        assertEquals(EcoRank.SPROUT, EcoRank.detectLevelUp(80, 100))
+        assertEquals(EcoRank.GREEN_GUARDIAN, EcoRank.detectLevelUp(250, 320))
+        assertEquals(EcoRank.ECO_HERO, EcoRank.detectLevelUp(580, 610))
+        assertEquals(EcoRank.GREEN_GUARDIAN, EcoRank.detectLevelUp(50, 350))
+        assertNull(EcoRank.detectLevelUp(650, 750))
+    }
+
+    @Test
+    fun `eco avatars unlock progressively with XP thresholds`() {
+        assertTrue(EcoAvatar.INITIAL.isUnlocked(0))
+        assertFalse(EcoAvatar.SPROUT.isUnlocked(99))
+        assertTrue(EcoAvatar.SPROUT.isUnlocked(100))
+        assertFalse(EcoAvatar.SHIELD.isUnlocked(299))
+        assertTrue(EcoAvatar.SHIELD.isUnlocked(300))
+        assertFalse(EcoAvatar.CROWN.isUnlocked(599))
+        assertTrue(EcoAvatar.CROWN.isUnlocked(600))
+    }
+
+    @Test
+    fun `fromNameOrNull safely parses rank route argument`() {
+        assertEquals(EcoRank.SPROUT, EcoRank.fromNameOrNull("SPROUT"))
+        assertEquals(EcoRank.ECO_HERO, EcoRank.fromNameOrNull("eco_hero"))
+        assertNull(EcoRank.fromNameOrNull(null))
+        assertNull(EcoRank.fromNameOrNull("INVALID"))
+    }
+
+    @Test
+    fun `daily streak calculator increments across consecutive days and resets after gap`() {
+        val day1 = DailyStreakCalculator.recordActivity(0, null, todayEpochDay = 20_000L)
+        assertEquals(1, day1.streak)
+        assertEquals(20_000L, day1.lastActiveEpochDay)
+
+        // Same day activity keeps streak unchanged
+        val sameDay = DailyStreakCalculator.recordActivity(day1.streak, day1.lastActiveEpochDay, todayEpochDay = 20_000L)
+        assertEquals(1, sameDay.streak)
+
+        // Next consecutive day increments streak
+        val day2 = DailyStreakCalculator.recordActivity(sameDay.streak, sameDay.lastActiveEpochDay, todayEpochDay = 20_001L)
+        assertEquals(2, day2.streak)
+        assertEquals(2, DailyStreakCalculator.effectiveStreak(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_002L))
+
+        // Skipping a full day expires effectiveStreak and resets next activity to 1
+        assertEquals(0, DailyStreakCalculator.effectiveStreak(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_003L))
+        val afterGap = DailyStreakCalculator.recordActivity(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_003L)
+        assertEquals(1, afterGap.streak)
+        assertEquals(20_003L, afterGap.lastActiveEpochDay)
     }
 }

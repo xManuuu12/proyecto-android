@@ -7,7 +7,8 @@ import retrofit2.http.Query
 
 data class ScoreRequest(
     val userName: String,
-    val points: Int
+    val points: Int,
+    val userId: String? = null
 )
 
 interface GameService {

@@ -22,7 +22,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Filter2
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.SkipNext
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,9 +41,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -50,11 +57,13 @@ import com.equipo.ecoquiz.core.theme.ElyaAqua
 import com.equipo.ecoquiz.core.theme.ElyaAquaBright
 import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.features.game.GameViewModel
+import com.equipo.ecoquiz.features.home.EcoRank
 
 @Composable
 fun GameScreen(
     vm: GameViewModel,
     userName: String,
+    userId: String? = null,
     onOpenRanking: () -> Unit,
     onFinish: (score: Int, correct: Int, total: Int) -> Unit
 ) {
@@ -62,7 +71,8 @@ fun GameScreen(
 
     LaunchedEffect(state.finished) {
         if (state.finished) {
-            onFinish(state.score, state.correctCount, state.questions.size)
+            val totalAnswered = if (state.isEndless) state.answeredCount else state.questions.size
+            onFinish(state.score, state.correctCount, totalAnswered)
         }
     }
 
@@ -139,15 +149,47 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(
-                        R.string.question_progress,
-                        state.current + 1,
-                        state.questions.size
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (state.isEndless) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.endless_question_number,
+                                state.answeredCount + 1
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            repeat(state.maxLives) { lifeIndex ->
+                                val alive = lifeIndex < state.lives
+                                Icon(
+                                    imageVector = if (alive) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                    contentDescription = if (lifeIndex == 0) {
+                                        stringResource(R.string.endless_lives_cd, state.lives, state.maxLives)
+                                    } else null,
+                                    tint = if (alive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(
+                            R.string.question_progress,
+                            state.current + 1,
+                            state.questions.size
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.primaryContainer
@@ -161,21 +203,51 @@ fun GameScreen(
                 }
             }
 
-            // Clean Elya aqua progress track
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+            if (state.isEndless) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    LifelineButton(
+                        label = stringResource(R.string.lifeline_fifty_fifty),
+                        unlocked = state.fiftyFiftyUnlocked,
+                        used = state.fiftyFiftyUsed,
+                        enabled = state.canActivateFiftyFifty,
+                        requiredRankLabel = stringResource(EcoRank.SPROUT.titleRes),
+                        accent = Color(EcoRank.SPROUT.accentHex),
+                        icon = Icons.Outlined.Filter2,
+                        onClick = { vm.useFiftyFifty() },
+                        modifier = Modifier.weight(1f)
+                    )
+                    LifelineButton(
+                        label = stringResource(R.string.lifeline_skip),
+                        unlocked = state.skipUnlocked,
+                        used = state.skipUsed,
+                        enabled = state.canActivateSkip,
+                        requiredRankLabel = stringResource(EcoRank.GREEN_GUARDIAN.titleRes),
+                        accent = Color(EcoRank.GREEN_GUARDIAN.accentHex),
+                        icon = Icons.Outlined.SkipNext,
+                        onClick = { vm.useSkip() },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            } else {
+                // Clean Elya aqua progress track
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0.05f, 1f))
-                        .fillMaxHeight()
+                        .fillMaxWidth()
+                        .height(8.dp)
                         .clip(RoundedCornerShape(99.dp))
-                        .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
-                )
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progress.coerceIn(0.05f, 1f))
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -197,6 +269,7 @@ fun GameScreen(
 
             question.options.forEachIndexed { index, optionText ->
                 val selected = state.selectedOption
+                val eliminated = index in state.eliminatedOptionIndices
                 val containerColor = when {
                     selected == null -> MaterialTheme.colorScheme.surface
                     index == question.correctIndex -> EcoGreen
@@ -208,15 +281,15 @@ fun GameScreen(
                     index == question.correctIndex || index == selected -> Color.White
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                val border = if (selected == null) {
+                val border = if (selected == null && !eliminated) {
                     BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 } else {
                     null
                 }
 
                 Button(
-                    onClick = { vm.answer(index, userName) },
-                    enabled = selected == null,
+                    onClick = { vm.answer(index, userName, userId) },
+                    enabled = selected == null && !eliminated,
                     shape = RoundedCornerShape(16.dp),
                     border = border,
                     elevation = ButtonDefaults.buttonElevation(
@@ -234,6 +307,7 @@ fun GameScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
+                        .alpha(if (eliminated && selected == null) 0.28f else 1f)
                 ) {
                     Text(
                         text = optionText,
@@ -244,6 +318,59 @@ fun GameScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LifelineButton(
+    label: String,
+    unlocked: Boolean,
+    used: Boolean,
+    enabled: Boolean,
+    requiredRankLabel: String,
+    accent: Color,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val activeStyle = unlocked && !used
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(14.dp),
+        color = if (activeStyle) accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (activeStyle) accent.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = if (unlocked) icon else Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = if (activeStyle) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.size(6.dp))
+            Text(
+                text = when {
+                    !unlocked -> "$label · $requiredRankLabel"
+                    used -> "$label · ${stringResource(R.string.lifeline_used)}"
+                    else -> label
+                },
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = if (activeStyle) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (activeStyle) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
         }
     }
 }

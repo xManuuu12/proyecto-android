@@ -60,4 +60,38 @@
     <string name="back">Volver</string>
     <string name="refresh">Actualizar</string>
     <string name="retry">Reintentar</string>
+
+    <string name="level_up_title">¡Subiste de rango!</string>
+    <string name="level_up_subtitle">Alcanzaste un nuevo nivel ecológico</string>
+    <string name="level_up_unlocked_label">Recompensa desbloqueada</string>
+    <string name="level_up_continue">¡Genial!</string>
+
+    <string name="rank_reward_seed">Avatar inicial y marco Semilla</string>
+    <string name="rank_reward_sprout">Avatar Brote + comodín 50/50 en Ranking Global</string>
+    <string name="rank_reward_guardian">Avatar Escudo + comodín Saltar en Ranking Global</string>
+    <string name="rank_reward_hero">Avatar Corona + marco dorado Eco Héroe</string>
+
+    <string name="profile_avatars_title">Avatares desbloqueables</string>
+    <string name="profile_avatar_locked_xp">%1$d XP</string>
+    <string name="avatar_initial">Inicial</string>
+    <string name="avatar_sprout">Brote</string>
+    <string name="avatar_shield">Escudo</string>
+    <string name="avatar_crown">Corona</string>
+
+    <string name="ranked_mode_title">Desafío Ranking Global</string>
+    <string name="ranked_mode_desc">Preguntas infinitas de todos los temas · 3 vidas</string>
+    <string name="ranked_mode_badge">TOP 10</string>
+    <string name="endless_question_number">Pregunta #%1$d</string>
+    <string name="endless_lives_cd">Vidas restantes: %1$d de %2$d</string>
+    <string name="result_endless_summary">Respondiste %1$d correctas en modo infinito</string>
+
+    <string name="lifeline_fifty_fifty">50/50</string>
+    <string name="lifeline_skip">Saltar</string>
+    <string name="lifeline_used">Usado</string>
+    <string name="ranking_you_badge">Tú</string>
+    <string name="ranking_your_position">Tu posición: #%1$d · %2$d pts</string>
+    <string name="ranking_leader_callout">¡Líder del Ranking Global!</string>
+    <string name="ranking_points_to_next">A %1$d pts de superar a %2$s (#%3$d)</string>
+    <string name="home_daily_streak">%1$d días de racha</string>
+    <string name="home_daily_streak_one">1 día de racha</string>
 </resources>
