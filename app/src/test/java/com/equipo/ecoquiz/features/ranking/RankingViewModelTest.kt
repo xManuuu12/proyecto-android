@@ -162,4 +162,26 @@ class RankingViewModelTest {
         assertEquals(1, service.callCount)
         assertEquals(1, vm.state.value.scores.size)
     }
+
+    @Test
+    fun `findPlayerStanding matches by userId computes gap to next player and detects leader`() {
+        val scores = listOf(
+            Score("Ana", 180, "2026-12-01T10:00:00Z", userId = "sub-ana"),
+            Score("Manuel", 140, "2026-12-01T11:00:00Z", userId = "sub-manuel-1"),
+            Score("Manuel", 90, "2026-12-01T12:00:00Z", userId = "sub-manuel-2")
+        )
+
+        val leaderStanding = findPlayerStanding(scores, "sub-ana", "Ana")
+        assertEquals(1, leaderStanding?.rankPosition)
+        assertNull(leaderStanding?.pointsToNext)
+        assertNull(leaderStanding?.nextPlayerName)
+
+        val secondManuel = findPlayerStanding(scores, "sub-manuel-2", "Manuel")
+        assertEquals(3, secondManuel?.rankPosition)
+        assertEquals(50, secondManuel?.pointsToNext)
+        assertEquals("Manuel", secondManuel?.nextPlayerName)
+
+        val missing = findPlayerStanding(scores, "sub-other", "Other")
+        assertNull(missing)
+    }
 }

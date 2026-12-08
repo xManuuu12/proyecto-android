@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,6 +72,7 @@ import com.equipo.ecoquiz.features.game.GameMode
 import com.equipo.ecoquiz.features.game.GameViewModel
 import com.equipo.ecoquiz.features.game.ui.GameScreen
 import com.equipo.ecoquiz.features.game.ui.ResultScreen
+import com.equipo.ecoquiz.features.home.DailyStreakStore
 import com.equipo.ecoquiz.features.home.EcoAvatar
 import com.equipo.ecoquiz.features.home.EcoRank
 import com.equipo.ecoquiz.features.home.QuizCategory
@@ -136,12 +138,25 @@ private fun buildResultRoute(
 
 @Composable
 private fun EcoQuizNavGraph(container: AppContainer) {
+    val context = LocalContext.current
+    val streakStore = remember(context) { DailyStreakStore(context) }
     val navController = rememberNavController()
     var currentUser by remember { mutableStateOf<User?>(null) }
     var totalXp by remember { mutableIntStateOf(0) }
     var gamesPlayed by remember { mutableIntStateOf(0) }
+    var dailyStreak by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf(QuizCategory.ALL) }
     var selectedAvatar by remember { mutableStateOf(EcoAvatar.INITIAL) }
+
+    fun resolveAccountId(user: User?, fallbackName: String): String {
+        return user?.let { u ->
+            if (u.id == "guest" || u.id.isBlank()) {
+                "guest:${fallbackName.trim().lowercase()}"
+            } else {
+                u.id
+            }
+        } ?: "guest:${fallbackName.trim().lowercase()}"
+    }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -162,6 +177,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     viewModel = authVm,
                     onAuthenticated = { user ->
                         currentUser = user
+                        dailyStreak = streakStore.getCurrentStreak(resolveAccountId(user, user.name))
                         navController.navigate(BottomNavDestination.HOME.route) {
                             popUpTo("login") { inclusive = true }
                         }
@@ -175,6 +191,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     userName = user.name,
                     totalXp = totalXp,
                     gamesPlayed = gamesPlayed,
+                    dailyStreak = dailyStreak,
                     selectedCategory = selectedCategory,
                     onSelectCategory = { selectedCategory = it },
                     onStartGame = { categoryKey ->
@@ -206,15 +223,14 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                 val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
                 val mode = GameMode.fromNameOrDefault(backStack.arguments?.getString("mode"))
                 val gameVm: GameViewModel = viewModel(
-                    factory = GameViewModel.factory(container.gameRepository, category, mode)
+                    factory = GameViewModel.factory(
+                        repo = container.gameRepository,
+                        category = category,
+                        mode = mode,
+                        playerXp = totalXp
+                    )
                 )
-                val accountId = currentUser?.let { u ->
-                    if (u.id == "guest" || u.id.isBlank()) {
-                        "guest:${userName.trim().lowercase()}"
-                    } else {
-                        u.id
-                    }
-                } ?: "guest:${userName.trim().lowercase()}"
+                val accountId = resolveAccountId(currentUser, userName)
                 GameScreen(
                     vm = gameVm,
                     userName = userName,
@@ -228,6 +244,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         val previousXp = totalXp
                         totalXp += score
                         gamesPlayed += 1
+                        dailyStreak = streakStore.recordGamePlayed(accountId)
                         val leveledUp = EcoRank.detectLevelUp(previousXp, totalXp)
                         navController.navigate(
                             buildResultRoute(userName, score, correct, total, category, mode, leveledUp)
@@ -303,10 +320,13 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                 val rankingVm: RankingViewModel = viewModel(
                     factory = RankingViewModel.factory(container.rankingRepository)
                 )
+                val activeAccountId = currentUser?.let { resolveAccountId(it, it.name) }
                 RankingScreen(
                     viewModel = rankingVm,
                     onBack = { navController.popBackStack() },
-                    showBackButton = false
+                    showBackButton = false,
+                    currentUserId = activeAccountId,
+                    currentUserName = currentUser?.name
                 )
             }
 
@@ -322,6 +342,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         currentUser = null
                         totalXp = 0
                         gamesPlayed = 0
+                        dailyStreak = 0
                         selectedCategory = QuizCategory.ALL
                         selectedAvatar = EcoAvatar.INITIAL
                         navController.navigate("login") {

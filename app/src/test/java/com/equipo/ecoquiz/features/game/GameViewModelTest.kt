@@ -294,4 +294,72 @@ class GameViewModelTest {
         assertEquals(0, state.current)
         assertEquals(3, state.lives)
     }
+
+    @Test
+    fun `fifty-fifty lifeline requires Sprout rank eliminates 2 wrong options and is single-use`() = runTest {
+        val service = FakeGameService(questionsProvider = { sampleQuestions(3) })
+
+        val lockedVm = GameViewModel(
+            repo = GameRepository(service, InMemoryQuestionDao()),
+            initialMode = GameMode.RANKED_ENDLESS,
+            initialPlayerXp = 50
+        )
+        advanceUntilIdle()
+        assertFalse(lockedVm.state.value.fiftyFiftyUnlocked)
+        lockedVm.useFiftyFifty()
+        assertTrue(lockedVm.state.value.eliminatedOptionIndices.isEmpty())
+
+        val unlockedVm = GameViewModel(
+            repo = GameRepository(service, InMemoryQuestionDao()),
+            initialMode = GameMode.RANKED_ENDLESS,
+            initialPlayerXp = 100
+        )
+        advanceUntilIdle()
+        assertTrue(unlockedVm.state.value.fiftyFiftyUnlocked)
+        assertFalse(unlockedVm.state.value.skipUnlocked)
+
+        val q = unlockedVm.state.value.questions[0]
+        unlockedVm.useFiftyFifty()
+        val eliminated = unlockedVm.state.value.eliminatedOptionIndices
+        assertEquals(2, eliminated.size)
+        assertFalse(q.correctIndex in eliminated)
+        assertTrue(unlockedVm.state.value.fiftyFiftyUsed)
+
+        // Tapping an eliminated option is ignored
+        unlockedVm.answer(eliminated.first(), "Manuel", "sub-1")
+        assertNull(unlockedVm.state.value.selectedOption)
+
+        // Answering the correct option clears eliminated options on next question
+        unlockedVm.answer(q.correctIndex, "Manuel", "sub-1")
+        advanceUntilIdle()
+        assertTrue(unlockedVm.state.value.eliminatedOptionIndices.isEmpty())
+        assertFalse(unlockedVm.state.value.canActivateFiftyFifty)
+    }
+
+    @Test
+    fun `skip lifeline requires Green Guardian rank advances without losing lives and is single-use`() = runTest {
+        val service = FakeGameService(questionsProvider = { sampleQuestions(3) })
+        val vm = GameViewModel(
+            repo = GameRepository(service, InMemoryQuestionDao()),
+            initialMode = GameMode.RANKED_ENDLESS,
+            initialPlayerXp = 300
+        )
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.fiftyFiftyUnlocked)
+        assertTrue(vm.state.value.skipUnlocked)
+        val initialQuestionId = vm.state.value.questions[0].id
+
+        vm.useSkip()
+
+        assertTrue(vm.state.value.skipUsed)
+        assertFalse(vm.state.value.canActivateSkip)
+        assertEquals(3, vm.state.value.lives)
+        assertEquals(1, vm.state.value.current)
+        assertNotEquals(initialQuestionId, vm.state.value.questions[vm.state.value.current].id)
+
+        // Second skip does nothing
+        vm.useSkip()
+        assertEquals(1, vm.state.value.current)
+    }
 }

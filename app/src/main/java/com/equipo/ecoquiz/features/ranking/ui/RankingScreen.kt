@@ -1,6 +1,8 @@
 package com.equipo.ecoquiz.features.ranking.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +49,7 @@ import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.core.theme.ElyaPrimaryButton
 import com.equipo.ecoquiz.features.home.EcoRank
 import com.equipo.ecoquiz.features.ranking.RankingViewModel
+import com.equipo.ecoquiz.features.ranking.findPlayerStanding
 
 private val PodiumGold = Color(0xFFEAB308)
 private val PodiumSilver = Color(0xFF94A3B8)
@@ -56,9 +59,12 @@ private val PodiumBronze = Color(0xFFD97706)
 fun RankingScreen(
     viewModel: RankingViewModel,
     onBack: () -> Unit,
-    showBackButton: Boolean = true
+    showBackButton: Boolean = true,
+    currentUserId: String? = null,
+    currentUserName: String? = null
 ) {
     val state by viewModel.state.collectAsState()
+    val standing = findPlayerStanding(state.scores, currentUserId, currentUserName)
 
     LaunchedEffect(Unit) {
         viewModel.refresh(force = false)
@@ -180,8 +186,50 @@ fun RankingScreen(
                         ),
                         modifier = Modifier.fillMaxSize()
                     ) {
+                        if (standing != null) {
+                            item(key = "player-standing-banner") {
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(
+                                                R.string.ranking_your_position,
+                                                standing.rankPosition,
+                                                standing.score.points
+                                            ),
+                                            style = MaterialTheme.typography.titleSmall,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = if (standing.pointsToNext == null || standing.nextPlayerName == null) {
+                                                stringResource(R.string.ranking_leader_callout)
+                                            } else {
+                                                stringResource(
+                                                    R.string.ranking_points_to_next,
+                                                    standing.pointsToNext,
+                                                    standing.nextPlayerName,
+                                                    standing.rankPosition - 1
+                                                )
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
                         itemsIndexed(state.scores) { index, score ->
                             val isLeader = index == 0
+                            val isCurrentUser = standing != null && standing.rankPosition == index + 1
                             val badgeTint = when (index) {
                                 0 -> Color.White
                                 1 -> PodiumSilver
@@ -189,7 +237,19 @@ fun RankingScreen(
                                 else -> MaterialTheme.colorScheme.primary
                             }
                             ElyaCard(
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .then(
+                                        if (isCurrentUser && !isLeader) {
+                                            Modifier.border(
+                                                width = 1.5.dp,
+                                                color = MaterialTheme.colorScheme.primary,
+                                                shape = RoundedCornerShape(16.dp)
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
+                                    ),
                                 shape = RoundedCornerShape(16.dp),
                                 highlighted = isLeader,
                                 elevation = if (isLeader) 10.dp else 5.dp,
@@ -229,11 +289,34 @@ fun RankingScreen(
                                         Column(
                                             verticalArrangement = Arrangement.spacedBy(4.dp)
                                         ) {
-                                            Text(
-                                                text = score.userName,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = if (isLeader) Color.White else MaterialTheme.colorScheme.onSurface
-                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Text(
+                                                    text = score.userName,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                    color = if (isLeader) Color.White else MaterialTheme.colorScheme.onSurface
+                                                )
+                                                if (isCurrentUser) {
+                                                    Surface(
+                                                        shape = RoundedCornerShape(50),
+                                                        color = if (isLeader) {
+                                                            Color.White.copy(alpha = 0.25f)
+                                                        } else {
+                                                            MaterialTheme.colorScheme.primary
+                                                        }
+                                                    ) {
+                                                        Text(
+                                                            text = stringResource(R.string.ranking_you_badge),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = Color.White,
+                                                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 1.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
                                             val playerRank = EcoRank.fromXp(score.points)
                                             val rankTint = if (isLeader) Color.White else Color(playerRank.accentHex)
                                             val rankIcon = when (playerRank) {

@@ -131,4 +131,26 @@ class EcoRankTest {
         assertNull(EcoRank.fromNameOrNull(null))
         assertNull(EcoRank.fromNameOrNull("INVALID"))
     }
+
+    @Test
+    fun `daily streak calculator increments across consecutive days and resets after gap`() {
+        val day1 = DailyStreakCalculator.recordActivity(0, null, todayEpochDay = 20_000L)
+        assertEquals(1, day1.streak)
+        assertEquals(20_000L, day1.lastActiveEpochDay)
+
+        // Same day activity keeps streak unchanged
+        val sameDay = DailyStreakCalculator.recordActivity(day1.streak, day1.lastActiveEpochDay, todayEpochDay = 20_000L)
+        assertEquals(1, sameDay.streak)
+
+        // Next consecutive day increments streak
+        val day2 = DailyStreakCalculator.recordActivity(sameDay.streak, sameDay.lastActiveEpochDay, todayEpochDay = 20_001L)
+        assertEquals(2, day2.streak)
+        assertEquals(2, DailyStreakCalculator.effectiveStreak(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_002L))
+
+        // Skipping a full day expires effectiveStreak and resets next activity to 1
+        assertEquals(0, DailyStreakCalculator.effectiveStreak(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_003L))
+        val afterGap = DailyStreakCalculator.recordActivity(day2.streak, day2.lastActiveEpochDay, todayEpochDay = 20_003L)
+        assertEquals(1, afterGap.streak)
+        assertEquals(20_003L, afterGap.lastActiveEpochDay)
+    }
 }

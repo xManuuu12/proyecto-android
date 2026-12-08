@@ -3,6 +3,7 @@ package com.equipo.ecoquiz.features.game
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.equipo.ecoquiz.features.home.EcoRank
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,6 +30,11 @@ data class GameState(
     val lives: Int = MAX_LIVES,
     val maxLives: Int = MAX_LIVES,
     val selectedOption: Int? = null,
+    val eliminatedOptionIndices: Set<Int> = emptySet(),
+    val fiftyFiftyUnlocked: Boolean = false,
+    val fiftyFiftyUsed: Boolean = false,
+    val skipUnlocked: Boolean = false,
+    val skipUsed: Boolean = false,
     val isLoading: Boolean = true,
     val isOffline: Boolean = false,
     val finished: Boolean = false,
@@ -36,6 +42,12 @@ data class GameState(
 ) {
     val isEndless: Boolean
         get() = mode == GameMode.RANKED_ENDLESS
+
+    val canActivateFiftyFifty: Boolean
+        get() = isEndless && fiftyFiftyUnlocked && !fiftyFiftyUsed && selectedOption == null && !finished
+
+    val canActivateSkip: Boolean
+        get() = isEndless && skipUnlocked && !skipUsed && selectedOption == null && !finished
 
     companion object {
         const val MAX_LIVES = 3
@@ -45,7 +57,8 @@ data class GameState(
 class GameViewModel(
     private val repo: GameRepository,
     private val initialCategory: String? = null,
-    private val initialMode: GameMode = GameMode.CLASSIC
+    private val initialMode: GameMode = GameMode.CLASSIC,
+    private val initialPlayerXp: Int = 0
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameState(mode = initialMode))
     val state = _state.asStateFlow()
@@ -53,12 +66,23 @@ class GameViewModel(
     private var questionPool: List<Question> = emptyList()
 
     init {
-        loadGame(initialCategory, initialMode)
+        loadGame(initialCategory, initialMode, initialPlayerXp)
     }
 
-    fun loadGame(category: String? = initialCategory, mode: GameMode = initialMode) {
+    fun loadGame(
+        category: String? = initialCategory,
+        mode: GameMode = initialMode,
+        playerXp: Int = initialPlayerXp
+    ) {
         viewModelScope.launch {
-            _state.value = GameState(mode = mode, isLoading = true)
+            val unlock5050 = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseFiftyFifty(playerXp)
+            val unlockSkip = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseSkip(playerXp)
+            _state.value = GameState(
+                mode = mode,
+                fiftyFiftyUnlocked = unlock5050,
+                skipUnlocked = unlockSkip,
+                isLoading = true
+            )
             val queryCategory = if (mode == GameMode.RANKED_ENDLESS) null else category
             val result = repo.getQuestions(queryCategory)
             questionPool = result.questions
@@ -70,6 +94,8 @@ class GameViewModel(
             _state.value = GameState(
                 mode = mode,
                 questions = deck,
+                fiftyFiftyUnlocked = unlock5050,
+                skipUnlocked = unlockSkip,
                 isLoading = false,
                 isOffline = result.isOffline,
                 lives = GameState.MAX_LIVES
@@ -77,9 +103,58 @@ class GameViewModel(
         }
     }
 
+    fun useFiftyFifty() {
+        val currentState = _state.value
+        if (!currentState.canActivateFiftyFifty) return
+        val question = currentState.questions.getOrNull(currentState.current) ?: return
+        val wrongIndices = question.options.indices
+            .filter { it != question.correctIndex }
+            .shuffled()
+            .take(2)
+            .toSet()
+        if (wrongIndices.isEmpty()) return
+
+        _state.update {
+            it.copy(
+                eliminatedOptionIndices = wrongIndices,
+                fiftyFiftyUsed = true
+            )
+        }
+    }
+
+    fun useSkip() {
+        val currentState = _state.value
+        if (!currentState.canActivateSkip) return
+        val question = currentState.questions.getOrNull(currentState.current) ?: return
+
+        val next = currentState.current + 1
+        if (next >= currentState.questions.size) {
+            val nextDeck = reshuffleAvoidingImmediateRepeat(questionPool, question.id)
+            _state.update {
+                it.copy(
+                    questions = nextDeck,
+                    current = 0,
+                    selectedOption = null,
+                    eliminatedOptionIndices = emptySet(),
+                    skipUsed = true
+                )
+            }
+        } else {
+            _state.update {
+                it.copy(
+                    current = next,
+                    selectedOption = null,
+                    eliminatedOptionIndices = emptySet(),
+                    skipUsed = true
+                )
+            }
+        }
+    }
+
     fun answer(index: Int, userName: String, userId: String? = null) {
         val currentState = _state.value
         if (currentState.selectedOption != null || currentState.finished) return
+        if (index in currentState.eliminatedOptionIndices) return
 
         val question = currentState.questions.getOrNull(currentState.current) ?: return
         val isCorrect = index == question.correctIndex
@@ -110,6 +185,7 @@ class GameViewModel(
                     _state.update {
                         it.copy(
                             selectedOption = null,
+                            eliminatedOptionIndices = emptySet(),
                             finished = true,
                             scoreSynced = synced
                         )
@@ -122,14 +198,16 @@ class GameViewModel(
                             it.copy(
                                 questions = nextDeck,
                                 current = 0,
-                                selectedOption = null
+                                selectedOption = null,
+                                eliminatedOptionIndices = emptySet()
                             )
                         }
                     } else {
                         _state.update {
                             it.copy(
                                 current = next,
-                                selectedOption = null
+                                selectedOption = null,
+                                eliminatedOptionIndices = emptySet()
                             )
                         }
                     }
@@ -140,6 +218,7 @@ class GameViewModel(
                     _state.update {
                         it.copy(
                             selectedOption = null,
+                            eliminatedOptionIndices = emptySet(),
                             finished = true,
                             scoreSynced = true
                         )
@@ -148,7 +227,8 @@ class GameViewModel(
                     _state.update {
                         it.copy(
                             current = next,
-                            selectedOption = null
+                            selectedOption = null,
+                            eliminatedOptionIndices = emptySet()
                         )
                     }
                 }
@@ -177,12 +257,13 @@ class GameViewModel(
         fun factory(
             repo: GameRepository,
             category: String? = null,
-            mode: GameMode = GameMode.CLASSIC
+            mode: GameMode = GameMode.CLASSIC,
+            playerXp: Int = 0
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GameViewModel(repo, category, mode) as T
+                    return GameViewModel(repo, category, mode, playerXp) as T
                 }
             }
     }

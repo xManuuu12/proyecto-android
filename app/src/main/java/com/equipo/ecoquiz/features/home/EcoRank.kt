@@ -57,6 +57,10 @@ enum class EcoRank(
 
         fun unlockedRanks(xp: Int): List<EcoRank> = entries.filter { it.isUnlocked(xp) }
 
+        fun canUseFiftyFifty(xp: Int): Boolean = SPROUT.isUnlocked(xp)
+
+        fun canUseSkip(xp: Int): Boolean = GREEN_GUARDIAN.isUnlocked(xp)
+
         fun fromNameOrNull(name: String?): EcoRank? =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
