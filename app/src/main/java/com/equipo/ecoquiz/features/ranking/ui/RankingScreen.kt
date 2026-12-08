@@ -19,10 +19,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +45,7 @@ import com.equipo.ecoquiz.R
 import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.ElyaCard
 import com.equipo.ecoquiz.core.theme.ElyaPrimaryButton
+import com.equipo.ecoquiz.features.home.EcoRank
 import com.equipo.ecoquiz.features.ranking.RankingViewModel
 
 private val PodiumGold = Color(0xFFEAB308)
@@ -220,11 +226,50 @@ fun RankingScreen(
                                                 color = if (isLeader) Color.White else badgeTint
                                             )
                                         }
-                                        Text(
-                                            text = score.userName,
-                                            style = MaterialTheme.typography.titleSmall,
-                                            color = if (isLeader) Color.White else MaterialTheme.colorScheme.onSurface
-                                        )
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            Text(
+                                                text = score.userName,
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = if (isLeader) Color.White else MaterialTheme.colorScheme.onSurface
+                                            )
+                                            val playerRank = EcoRank.fromXp(score.points)
+                                            val rankTint = if (isLeader) Color.White else Color(playerRank.accentHex)
+                                            val rankIcon = when (playerRank) {
+                                                EcoRank.SEED -> Icons.Outlined.Eco
+                                                EcoRank.SPROUT -> Icons.Outlined.Spa
+                                                EcoRank.GREEN_GUARDIAN -> Icons.Outlined.VerifiedUser
+                                                EcoRank.ECO_HERO -> Icons.Outlined.WorkspacePremium
+                                            }
+                                            Surface(
+                                                shape = RoundedCornerShape(50),
+                                                color = if (isLeader) {
+                                                    Color.White.copy(alpha = 0.2f)
+                                                } else {
+                                                    rankTint.copy(alpha = 0.14f)
+                                                }
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = rankIcon,
+                                                        contentDescription = null,
+                                                        tint = rankTint,
+                                                        modifier = Modifier.size(12.dp)
+                                                    )
+                                                    Text(
+                                                        text = stringResource(playerRank.titleRes),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontWeight = FontWeight.SemiBold,
+                                                        color = rankTint
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                     Text(
                                         text = stringResource(R.string.points_short, score.points),

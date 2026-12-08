@@ -134,6 +134,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
     var totalXp by remember { mutableIntStateOf(0) }
     var gamesPlayed by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf(QuizCategory.ALL) }
+    var selectedAvatar by remember { mutableStateOf(EcoAvatar.INITIAL) }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -292,11 +293,14 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     user = user,
                     totalXp = totalXp,
                     gamesPlayed = gamesPlayed,
+                    selectedAvatar = selectedAvatar,
+                    onSelectAvatar = { selectedAvatar = it },
                     onSignOut = {
                         currentUser = null
                         totalXp = 0
                         gamesPlayed = 0
                         selectedCategory = QuizCategory.ALL
+                        selectedAvatar = EcoAvatar.INITIAL
                         navController.navigate("login") {
                             popUpTo(BottomNavDestination.HOME.route) { inclusive = true }
                         }

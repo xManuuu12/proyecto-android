@@ -225,4 +225,20 @@ class GameViewModelTest {
         assertEquals(0, state.correctCount)
         assertEquals(0, state.current)
     }
+
+    @Test
+    fun `answering last question forwards account userId in ScoreRequest`() = runTest {
+        val service = FakeGameService(questionsProvider = { sampleQuestions(1) })
+        val vm = GameViewModel(GameRepository(service, InMemoryQuestionDao()))
+        advanceUntilIdle()
+
+        val q = vm.state.value.questions[0]
+        vm.answer(q.correctIndex, "Manuel", "google-sub-123")
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(ScoreRequest(userName = "Manuel", points = 10, userId = "google-sub-123")),
+            service.postedScores
+        )
+    }
 }
