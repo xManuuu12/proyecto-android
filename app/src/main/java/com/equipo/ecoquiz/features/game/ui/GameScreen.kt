@@ -22,7 +22,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,7 +65,8 @@ fun GameScreen(
 
     LaunchedEffect(state.finished) {
         if (state.finished) {
-            onFinish(state.score, state.correctCount, state.questions.size)
+            val totalAnswered = if (state.isEndless) state.answeredCount else state.questions.size
+            onFinish(state.score, state.correctCount, totalAnswered)
         }
     }
 
@@ -140,15 +143,47 @@ fun GameScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = stringResource(
-                        R.string.question_progress,
-                        state.current + 1,
-                        state.questions.size
-                    ),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (state.isEndless) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = stringResource(
+                                R.string.endless_question_number,
+                                state.answeredCount + 1
+                            ),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            repeat(state.maxLives) { lifeIndex ->
+                                val alive = lifeIndex < state.lives
+                                Icon(
+                                    imageVector = if (alive) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                    contentDescription = if (lifeIndex == 0) {
+                                        stringResource(R.string.endless_lives_cd, state.lives, state.maxLives)
+                                    } else null,
+                                    tint = if (alive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    Text(
+                        text = stringResource(
+                            R.string.question_progress,
+                            state.current + 1,
+                            state.questions.size
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = MaterialTheme.colorScheme.primaryContainer
@@ -162,21 +197,23 @@ fun GameScreen(
                 }
             }
 
-            // Clean Elya aqua progress track
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(99.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-            ) {
+            if (!state.isEndless) {
+                // Clean Elya aqua progress track
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0.05f, 1f))
-                        .fillMaxHeight()
+                        .fillMaxWidth()
+                        .height(8.dp)
                         .clip(RoundedCornerShape(99.dp))
-                        .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
-                )
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(progress.coerceIn(0.05f, 1f))
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(99.dp))
+                            .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(2.dp))

@@ -67,6 +67,7 @@ import com.equipo.ecoquiz.core.theme.tactilePressScale
 import com.equipo.ecoquiz.features.auth.AuthViewModel
 import com.equipo.ecoquiz.features.auth.User
 import com.equipo.ecoquiz.features.auth.ui.LoginScreen
+import com.equipo.ecoquiz.features.game.GameMode
 import com.equipo.ecoquiz.features.game.GameViewModel
 import com.equipo.ecoquiz.features.game.ui.GameScreen
 import com.equipo.ecoquiz.features.game.ui.ResultScreen
@@ -101,13 +102,17 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun buildGameRoute(userName: String, category: String?): String {
+private fun buildGameRoute(
+    userName: String,
+    category: String?,
+    mode: GameMode = GameMode.CLASSIC
+): String {
     val encodedUser = Uri.encode(userName)
-    return if (category.isNullOrBlank()) {
-        "game/$encodedUser"
-    } else {
-        "game/$encodedUser?category=${Uri.encode(category)}"
+    val params = buildList {
+        if (!category.isNullOrBlank()) add("category=${Uri.encode(category)}")
+        if (mode != GameMode.CLASSIC) add("mode=${mode.name}")
     }
+    return if (params.isEmpty()) "game/$encodedUser" else "game/$encodedUser?${params.joinToString("&")}"
 }
 
 private fun buildResultRoute(
@@ -116,12 +121,14 @@ private fun buildResultRoute(
     correct: Int,
     total: Int,
     category: String?,
+    mode: GameMode = GameMode.CLASSIC,
     leveledUpRank: EcoRank? = null
 ): String {
     val encodedUser = Uri.encode(userName)
     val base = "result/$encodedUser/$score/$correct/$total"
     val params = buildList {
         if (!category.isNullOrBlank()) add("category=${Uri.encode(category)}")
+        if (mode != GameMode.CLASSIC) add("mode=${mode.name}")
         if (leveledUpRank != null) add("leveledUp=${leveledUpRank.name}")
     }
     return if (params.isEmpty()) base else "$base?${params.joinToString("&")}"
@@ -171,26 +178,35 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     selectedCategory = selectedCategory,
                     onSelectCategory = { selectedCategory = it },
                     onStartGame = { categoryKey ->
-                        navController.navigate(buildGameRoute(user.name, categoryKey))
+                        navController.navigate(buildGameRoute(user.name, categoryKey, GameMode.CLASSIC))
+                    },
+                    onStartRankedEndless = {
+                        navController.navigate(buildGameRoute(user.name, null, GameMode.RANKED_ENDLESS))
                     }
                 )
             }
 
             composable(
-                route = "game/{userName}?category={category}",
+                route = "game/{userName}?category={category}&mode={mode}",
                 arguments = listOf(
                     navArgument("userName") { type = NavType.StringType },
                     navArgument("category") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
+                    },
+                    navArgument("mode") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = GameMode.CLASSIC.name
                     }
                 )
             ) { backStack ->
                 val userName = Uri.decode(backStack.arguments?.getString("userName").orEmpty())
                 val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
+                val mode = GameMode.fromNameOrDefault(backStack.arguments?.getString("mode"))
                 val gameVm: GameViewModel = viewModel(
-                    factory = GameViewModel.factory(container.gameRepository, category)
+                    factory = GameViewModel.factory(container.gameRepository, category, mode)
                 )
                 val accountId = currentUser?.let { u ->
                     if (u.id == "guest" || u.id.isBlank()) {
@@ -214,16 +230,16 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         gamesPlayed += 1
                         val leveledUp = EcoRank.detectLevelUp(previousXp, totalXp)
                         navController.navigate(
-                            buildResultRoute(userName, score, correct, total, category, leveledUp)
+                            buildResultRoute(userName, score, correct, total, category, mode, leveledUp)
                         ) {
-                            popUpTo("game/{userName}?category={category}") { inclusive = true }
+                            popUpTo("game/{userName}?category={category}&mode={mode}") { inclusive = true }
                         }
                     }
                 )
             }
 
             composable(
-                route = "result/{userName}/{score}/{correct}/{total}?category={category}&leveledUp={leveledUp}",
+                route = "result/{userName}/{score}/{correct}/{total}?category={category}&mode={mode}&leveledUp={leveledUp}",
                 arguments = listOf(
                     navArgument("userName") { type = NavType.StringType },
                     navArgument("score") { type = NavType.IntType },
@@ -233,6 +249,11 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
+                    },
+                    navArgument("mode") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = GameMode.CLASSIC.name
                     },
                     navArgument("leveledUp") {
                         type = NavType.StringType
@@ -246,16 +267,18 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                 val correct = backStack.arguments?.getInt("correct") ?: 0
                 val total = backStack.arguments?.getInt("total") ?: 10
                 val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
+                val mode = GameMode.fromNameOrDefault(backStack.arguments?.getString("mode"))
                 val leveledUpRank = EcoRank.fromNameOrNull(backStack.arguments?.getString("leveledUp"))
                 ResultScreen(
                     userName = userName,
                     score = score,
                     correct = correct,
                     total = total,
+                    isEndless = mode == GameMode.RANKED_ENDLESS,
                     leveledUpRank = leveledUpRank,
                     onPlayAgain = {
-                        navController.navigate(buildGameRoute(userName, category)) {
-                            popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}&leveledUp={leveledUp}") {
+                        navController.navigate(buildGameRoute(userName, category, mode)) {
+                            popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}&mode={mode}&leveledUp={leveledUp}") {
                                 inclusive = true
                             }
                         }

@@ -77,6 +77,7 @@ fun ResultScreen(
     score: Int,
     correct: Int,
     total: Int,
+    isEndless: Boolean = false,
     leveledUpRank: EcoRank? = null,
     onPlayAgain: () -> Unit,
     onViewRanking: () -> Unit,
@@ -168,9 +169,14 @@ fun ResultScreen(
                     Spacer(modifier = Modifier.height(6.dp))
 
                     Text(
-                        text = stringResource(R.string.result_summary, correct, total),
+                        text = if (isEndless) {
+                            stringResource(R.string.result_endless_summary, correct)
+                        } else {
+                            stringResource(R.string.result_summary, correct, total)
+                        },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
 
                     Spacer(modifier = Modifier.height(28.dp))

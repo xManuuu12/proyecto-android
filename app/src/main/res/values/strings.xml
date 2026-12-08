@@ -77,4 +77,11 @@
     <string name="avatar_sprout">Brote</string>
     <string name="avatar_shield">Escudo</string>
     <string name="avatar_crown">Corona</string>
+
+    <string name="ranked_mode_title">Desafío Ranking Global</string>
+    <string name="ranked_mode_desc">Preguntas infinitas de todos los temas · 3 vidas</string>
+    <string name="ranked_mode_badge">TOP 10</string>
+    <string name="endless_question_number">Pregunta #%1$d</string>
+    <string name="endless_lives_cd">Vidas restantes: %1$d de %2$d</string>
+    <string name="result_endless_summary">Respondiste %1$d correctas en modo infinito</string>
 </resources>

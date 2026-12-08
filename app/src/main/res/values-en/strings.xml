@@ -77,4 +77,11 @@
     <string name="avatar_sprout">Sprout</string>
     <string name="avatar_shield">Shield</string>
     <string name="avatar_crown">Crown</string>
+
+    <string name="ranked_mode_title">Global Ranking Challenge</string>
+    <string name="ranked_mode_desc">Endless mixed questions · 3 lives</string>
+    <string name="ranked_mode_badge">TOP 10</string>
+    <string name="endless_question_number">Question #%1$d</string>
+    <string name="endless_lives_cd">Lives remaining: %1$d of %2$d</string>
+    <string name="result_endless_summary">You answered %1$d right in endless mode</string>
 </resources>

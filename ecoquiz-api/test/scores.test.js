@@ -28,7 +28,7 @@ test('normalizeAccountKey prefers trimmed userId and falls back to normalized us
   assert.equal(normalizeAccountKey({ userName: 'Ana' }), 'name:ana');
 });
 
-test('POST /api/scores upserts accumulated XP per account by userId', async () => {
+test('POST /api/scores keeps highest personal record (High Score) per account by userId', async () => {
   const store = new Map();
   let publishedEvent = null;
 
@@ -36,7 +36,12 @@ test('POST /api/scores upserts accumulated XP per account by userId', async () =
     upsertScore: async ({ userId, userName, points }) => {
       const existing = store.get(userId);
       const next = existing
-        ? { ...existing, userName, points: existing.points + points, updatedAt: '2026-12-07T20:05:00.000Z' }
+        ? {
+            ...existing,
+            userName,
+            points: Math.max(existing.points, points),
+            updatedAt: '2026-12-07T20:05:00.000Z'
+          }
         : { _id: 'id-1', userId, userName, points, createdAt: '2026-12-07T20:00:00.000Z' };
       store.set(userId, next);
       return next;
@@ -48,19 +53,27 @@ test('POST /api/scores upserts accumulated XP per account by userId', async () =
   });
 
   const res1 = createMockRes();
-  await handler({ body: { userId: 'google-123', userName: 'Manuel', points: 70 } }, res1);
+  await handler({ body: { userId: 'google-123', userName: 'Manuel', points: 140 } }, res1);
   assert.equal(res1.statusCode, 201);
-  assert.equal(res1.body.points, 70);
+  assert.equal(res1.body.points, 140);
 
+  // Lower score must preserve existing high score (140)
   const res2 = createMockRes();
   await handler({ body: { userId: 'google-123', userName: 'Manuel García', points: 80 } }, res2);
   assert.equal(res2.statusCode, 201);
-  assert.equal(res2.body.points, 150);
+  assert.equal(res2.body.points, 140);
   assert.equal(res2.body.userName, 'Manuel García');
-  assert.equal(store.size, 1);
   assert.equal(publishedEvent.points, 80);
-  assert.equal(publishedEvent.totalPoints, 150);
-  assert.equal(publishedEvent.userId, 'google-123');
+  assert.equal(publishedEvent.bestPoints, 140);
+
+  // Higher score must update high score (210)
+  const res3 = createMockRes();
+  await handler({ body: { userId: 'google-123', userName: 'Manuel García', points: 210 } }, res3);
+  assert.equal(res3.statusCode, 201);
+  assert.equal(res3.body.points, 210);
+  assert.equal(store.size, 1);
+  assert.equal(publishedEvent.points, 210);
+  assert.equal(publishedEvent.bestPoints, 210);
 });
 
 test('POST /api/scores rejects negative points with 400', async () => {
@@ -78,10 +91,10 @@ test('POST /api/scores rejects negative points with 400', async () => {
   assert.ok(res.body.error);
 });
 
-test('consolidateTopScores merges duplicate legacy records into one entry per account and limits to top 10', () => {
+test('consolidateTopScores keeps best high score per account across legacy duplicates', () => {
   const docs = [
     { userName: 'Manuel García', points: 60, createdAt: '2026-12-01T10:00:00.000Z' },
-    { userName: 'Manuel García', points: 80, createdAt: '2026-12-02T10:00:00.000Z' },
+    { userName: 'Manuel García', points: 140, createdAt: '2026-12-02T10:00:00.000Z' },
     { userId: 'google-1', userName: 'Manuel García', points: 90, createdAt: '2026-12-03T10:00:00.000Z' },
     { userId: 'google-2', userName: 'Ana', points: 120, createdAt: '2026-12-01T08:00:00.000Z' },
     { userId: 'google-3', userName: 'Ana', points: 50, createdAt: '2026-12-01T09:00:00.000Z' }
@@ -91,18 +104,18 @@ test('consolidateTopScores merges duplicate legacy records into one entry per ac
 
   assert.equal(top.length, 3);
   assert.equal(top[0].userName, 'Manuel García');
-  assert.equal(top[0].points, 230);
+  assert.equal(top[0].points, 140);
   assert.equal(top[1].userId, 'google-2');
   assert.equal(top[1].points, 120);
   assert.equal(top[2].userId, 'google-3');
   assert.equal(top[2].points, 50);
 });
 
-test('GET /api/scores returns consolidated unique accounts ordered descending by total points', async () => {
+test('GET /api/scores returns unique accounts ordered descending by best score', async () => {
   const handler = createScoresGetHandler({
     findAllScores: async () => [
       { userName: 'Luis', points: 40, createdAt: '2026-12-01T10:00:00.000Z' },
-      { userName: 'Luis', points: 50, createdAt: '2026-12-02T10:00:00.000Z' },
+      { userName: 'Luis', points: 110, createdAt: '2026-12-02T10:00:00.000Z' },
       { userId: 'sub-sofia', userName: 'Sofia', points: 100, createdAt: '2026-12-01T12:00:00.000Z' }
     ]
   });
@@ -112,8 +125,8 @@ test('GET /api/scores returns consolidated unique accounts ordered descending by
 
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.length, 2);
-  assert.equal(res.body[0].userName, 'Sofia');
-  assert.equal(res.body[0].points, 100);
-  assert.equal(res.body[1].userName, 'Luis');
-  assert.equal(res.body[1].points, 90);
+  assert.equal(res.body[0].userName, 'Luis');
+  assert.equal(res.body[0].points, 110);
+  assert.equal(res.body[1].userName, 'Sofia');
+  assert.equal(res.body[1].points, 100);
 });

@@ -325,7 +325,7 @@ app.get('/api/questions', createQuestionsHandler());
  * @swagger
  * /api/scores:
  *   post:
- *     summary: Acumula la puntuación de una partida para la cuenta del jugador
+ *     summary: Guarda o actualiza el mejor récord global de una cuenta (Modo Ranking Infinito)
  *     requestBody:
  *       required: true
  *       content:
@@ -343,12 +343,12 @@ app.get('/api/questions', createQuestionsHandler());
  *                 type: integer
  *     responses:
  *       201:
- *         description: Puntuación acumulada guardada
+ *         description: Mejor puntuación de la cuenta guardada
  *   get:
- *     summary: Obtiene el Top 10 del ranking (1 entrada por cuenta, ordenada por XP acumulada)
+ *     summary: Obtiene el Top 10 global (1 entrada por cuenta, ordenada por mejor récord)
  *     responses:
  *       200:
- *         description: Lista única por cuenta ordenada por puntos descendentes
+ *         description: Lista única por cuenta ordenada por récord descendente
  */
 function normalizeAccountKey({ userId, userName } = {}) {
   const cleanId = typeof userId === 'string' ? userId.trim() : '';
@@ -392,7 +392,7 @@ function consolidateTopScores(docs, limit = 10) {
         _latestAt: docUpdatedAt
       });
     } else {
-      current.points += pts;
+      current.points = Math.max(current.points, pts);
       if (!current.userId && cleanId) current.userId = cleanId;
       if (docCreatedAt && (!current.createdAt || new Date(docCreatedAt) < new Date(current.createdAt))) {
         current.createdAt = docCreatedAt;
@@ -429,7 +429,7 @@ function createScoresPostHandler({
         { userId },
         {
           $set: { userName, updatedAt: new Date() },
-          $inc: { points },
+          $max: { points },
           $setOnInsert: { userId, createdAt: new Date() }
         },
         { upsert: true, new: true }
@@ -455,7 +455,7 @@ function createScoresPostHandler({
             userId: cleanUserId,
             userName: cleanUserName,
             points,
-            totalPoints: saved.points,
+            bestPoints: saved.points,
             createdAt: saved.createdAt
           }
         : {

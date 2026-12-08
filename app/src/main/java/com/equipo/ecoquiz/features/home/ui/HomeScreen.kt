@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Recycling
 import androidx.compose.material3.Icon
@@ -57,6 +58,7 @@ fun HomeScreen(
     selectedCategory: QuizCategory,
     onSelectCategory: (QuizCategory) -> Unit,
     onStartGame: (categoryKey: String?) -> Unit,
+    onStartRankedEndless: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val rank = EcoRank.fromXp(totalXp)
@@ -135,6 +137,71 @@ fun HomeScreen(
                         )
                     }
                 }
+            }
+        }
+
+        // Global Ranking Endless Challenge card (3 lives, all topics, competes for Top 10 High Score)
+        ElyaCard(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(22.dp),
+            highlighted = true,
+            elevation = 12.dp,
+            contentPadding = PaddingValues(18.dp),
+            onClick = onStartRankedEndless
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.22f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.EmojiEvents,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(EcoIconSize.Lg)
+                    )
+                }
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color.White.copy(alpha = 0.22f)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ranked_mode_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.ranked_mode_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    Text(
+                        text = stringResource(R.string.ranked_mode_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(EcoIconSize.Md)
+                )
             }
         }
 
