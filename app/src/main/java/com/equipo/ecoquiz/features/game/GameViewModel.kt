@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.equipo.ecoquiz.features.home.EcoRank
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,9 +27,12 @@ data class GameState(
     val current: Int = 0,
     val answeredCount: Int = 0,
     val score: Int = 0,
+    val lastPointsEarned: Int = 0,
     val correctCount: Int = 0,
     val currentStreak: Int = 0,
     val maxStreak: Int = 0,
+    val timeLeftSeconds: Int = QUESTION_TIME_SECONDS,
+    val isTimeUp: Boolean = false,
     val lives: Int = MAX_LIVES,
     val maxLives: Int = MAX_LIVES,
     val selectedOption: Int? = null,
@@ -45,14 +49,21 @@ data class GameState(
     val isEndless: Boolean
         get() = mode == GameMode.RANKED_ENDLESS
 
+    val isAwaitingContinue: Boolean
+        get() = selectedOption != null || isTimeUp
+
+    val isLastStep: Boolean
+        get() = if (isEndless) lives <= 0 else current + 1 >= questions.size
+
     val canActivateFiftyFifty: Boolean
-        get() = isEndless && fiftyFiftyUnlocked && !fiftyFiftyUsed && selectedOption == null && !finished
+        get() = isEndless && fiftyFiftyUnlocked && !fiftyFiftyUsed && !isAwaitingContinue && !finished
 
     val canActivateSkip: Boolean
-        get() = isEndless && skipUnlocked && !skipUsed && selectedOption == null && !finished
+        get() = isEndless && skipUnlocked && !skipUsed && !isAwaitingContinue && !finished
 
     companion object {
         const val MAX_LIVES = 3
+        const val QUESTION_TIME_SECONDS = 15
     }
 }
 
@@ -68,6 +79,7 @@ class GameViewModel(
 
     private var questionPool: List<Question> = emptyList()
     private var activeScopeKey: String = QuestionRotationSelector.scopeKey(initialCategory, initialMode)
+    private var timerJob: Job? = null
 
     init {
         loadGame(initialCategory, initialMode, initialPlayerXp)
@@ -78,6 +90,7 @@ class GameViewModel(
         mode: GameMode = initialMode,
         playerXp: Int = initialPlayerXp
     ) {
+        timerJob?.cancel()
         viewModelScope.launch {
             val unlock5050 = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseFiftyFifty(playerXp)
             val unlockSkip = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseSkip(playerXp)
@@ -104,8 +117,12 @@ class GameViewModel(
                 skipUnlocked = unlockSkip,
                 isLoading = false,
                 isOffline = result.isOffline,
-                lives = GameState.MAX_LIVES
+                lives = GameState.MAX_LIVES,
+                timeLeftSeconds = GameState.QUESTION_TIME_SECONDS
             )
+            if (deck.isNotEmpty()) {
+                startQuestionTimer()
+            }
         }
     }
 
@@ -133,6 +150,7 @@ class GameViewModel(
         if (!currentState.canActivateSkip) return
         val question = currentState.questions.getOrNull(currentState.current) ?: return
 
+        timerJob?.cancel()
         val next = currentState.current + 1
         if (next >= currentState.questions.size) {
             val nextDeck = reshuffleAvoidingImmediateRepeat(questionPool, question.id)
@@ -141,6 +159,9 @@ class GameViewModel(
                     questions = nextDeck,
                     current = 0,
                     selectedOption = null,
+                    isTimeUp = false,
+                    lastPointsEarned = 0,
+                    timeLeftSeconds = GameState.QUESTION_TIME_SECONDS,
                     eliminatedOptionIndices = emptySet(),
                     skipUsed = true
                 )
@@ -150,25 +171,36 @@ class GameViewModel(
                 it.copy(
                     current = next,
                     selectedOption = null,
+                    isTimeUp = false,
+                    lastPointsEarned = 0,
+                    timeLeftSeconds = GameState.QUESTION_TIME_SECONDS,
                     eliminatedOptionIndices = emptySet(),
                     skipUsed = true
                 )
             }
         }
+        startQuestionTimer()
     }
 
-    fun answer(index: Int, userName: String, userId: String? = null) {
+    fun answer(index: Int, userName: String = "", userId: String? = null) {
         val currentState = _state.value
-        if (currentState.selectedOption != null || currentState.finished) return
+        if (currentState.isAwaitingContinue || currentState.finished) return
         if (index in currentState.eliminatedOptionIndices) return
 
         val question = currentState.questions.getOrNull(currentState.current) ?: return
+        timerJob?.cancel()
         seenTracker.markSeen(activeScopeKey, question.id)
+
         val isCorrect = index == question.correctIndex
-        val newScore = if (isCorrect) currentState.score + 10 else currentState.score
-        val newCorrectCount = if (isCorrect) currentState.correctCount + 1 else currentState.correctCount
         val newStreak = if (isCorrect) currentState.currentStreak + 1 else 0
         val newMaxStreak = maxOf(currentState.maxStreak, newStreak)
+        val pointsEarned = if (isCorrect) {
+            calculateCorrectPoints(currentState.timeLeftSeconds, newStreak)
+        } else {
+            0
+        }
+        val newScore = currentState.score + pointsEarned
+        val newCorrectCount = if (isCorrect) currentState.correctCount + 1 else currentState.correctCount
         val newAnsweredCount = currentState.answeredCount + 1
         val newLives = if (currentState.isEndless && !isCorrect) {
             (currentState.lives - 1).coerceAtLeast(0)
@@ -180,6 +212,7 @@ class GameViewModel(
             it.copy(
                 selectedOption = index,
                 score = newScore,
+                lastPointsEarned = pointsEarned,
                 correctCount = newCorrectCount,
                 currentStreak = newStreak,
                 maxStreak = newMaxStreak,
@@ -187,51 +220,41 @@ class GameViewModel(
                 lives = newLives
             )
         }
+    }
 
-        viewModelScope.launch {
-            delay(650)
-            if (currentState.isEndless) {
-                if (newLives <= 0) {
-                    val synced = repo.sendScore(userName, newScore, userId)
+    fun nextQuestion(userName: String, userId: String? = null) {
+        val currentState = _state.value
+        if (!currentState.isAwaitingContinue || currentState.finished) return
+        val question = currentState.questions.getOrNull(currentState.current) ?: return
+        timerJob?.cancel()
+
+        if (currentState.isEndless) {
+            if (currentState.lives <= 0) {
+                viewModelScope.launch {
+                    val synced = repo.sendScore(userName, currentState.score, userId)
                     _state.update {
                         it.copy(
                             selectedOption = null,
+                            isTimeUp = false,
                             eliminatedOptionIndices = emptySet(),
                             finished = true,
                             scoreSynced = synced
                         )
                     }
-                } else {
-                    val next = currentState.current + 1
-                    if (next >= currentState.questions.size) {
-                        val nextDeck = reshuffleAvoidingImmediateRepeat(questionPool, question.id)
-                        _state.update {
-                            it.copy(
-                                questions = nextDeck,
-                                current = 0,
-                                selectedOption = null,
-                                eliminatedOptionIndices = emptySet()
-                            )
-                        }
-                    } else {
-                        _state.update {
-                            it.copy(
-                                current = next,
-                                selectedOption = null,
-                                eliminatedOptionIndices = emptySet()
-                            )
-                        }
-                    }
                 }
             } else {
                 val next = currentState.current + 1
                 if (next >= currentState.questions.size) {
+                    val nextDeck = reshuffleAvoidingImmediateRepeat(questionPool, question.id)
                     _state.update {
                         it.copy(
+                            questions = nextDeck,
+                            current = 0,
                             selectedOption = null,
-                            eliminatedOptionIndices = emptySet(),
-                            finished = true,
-                            scoreSynced = true
+                            isTimeUp = false,
+                            lastPointsEarned = 0,
+                            timeLeftSeconds = GameState.QUESTION_TIME_SECONDS,
+                            eliminatedOptionIndices = emptySet()
                         )
                     }
                 } else {
@@ -239,11 +262,82 @@ class GameViewModel(
                         it.copy(
                             current = next,
                             selectedOption = null,
+                            isTimeUp = false,
+                            lastPointsEarned = 0,
+                            timeLeftSeconds = GameState.QUESTION_TIME_SECONDS,
                             eliminatedOptionIndices = emptySet()
                         )
                     }
                 }
+                startQuestionTimer()
             }
+        } else {
+            val next = currentState.current + 1
+            if (next >= currentState.questions.size) {
+                _state.update {
+                    it.copy(
+                        selectedOption = null,
+                        isTimeUp = false,
+                        eliminatedOptionIndices = emptySet(),
+                        finished = true,
+                        scoreSynced = true
+                    )
+                }
+            } else {
+                _state.update {
+                    it.copy(
+                        current = next,
+                        selectedOption = null,
+                        isTimeUp = false,
+                        lastPointsEarned = 0,
+                        timeLeftSeconds = GameState.QUESTION_TIME_SECONDS,
+                        eliminatedOptionIndices = emptySet()
+                    )
+                }
+                startQuestionTimer()
+            }
+        }
+    }
+
+    private fun startQuestionTimer() {
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            var remaining = GameState.QUESTION_TIME_SECONDS
+            while (remaining > 0) {
+                delay(1000L)
+                remaining -= 1
+                val currentState = _state.value
+                if (currentState.isAwaitingContinue || currentState.finished || currentState.isLoading) {
+                    return@launch
+                }
+                if (remaining == 0) {
+                    handleTimeUp()
+                } else {
+                    _state.update { it.copy(timeLeftSeconds = remaining) }
+                }
+            }
+        }
+    }
+
+    private fun handleTimeUp() {
+        val currentState = _state.value
+        if (currentState.isAwaitingContinue || currentState.finished) return
+        val question = currentState.questions.getOrNull(currentState.current) ?: return
+        seenTracker.markSeen(activeScopeKey, question.id)
+        val newLives = if (currentState.isEndless) {
+            (currentState.lives - 1).coerceAtLeast(0)
+        } else {
+            currentState.lives
+        }
+        _state.update {
+            it.copy(
+                timeLeftSeconds = 0,
+                isTimeUp = true,
+                lastPointsEarned = 0,
+                currentStreak = 0,
+                answeredCount = currentState.answeredCount + 1,
+                lives = newLives
+            )
         }
     }
 
@@ -265,6 +359,12 @@ class GameViewModel(
     }
 
     companion object {
+        fun calculateCorrectPoints(timeLeftSeconds: Int, streakAfterAnswer: Int): Int {
+            val speedBonus = timeLeftSeconds.coerceAtLeast(0) / 3
+            val streakBonus = minOf(streakAfterAnswer.coerceAtLeast(0) * 2, 10)
+            return 10 + speedBonus + streakBonus
+        }
+
         fun factory(
             repo: GameRepository,
             category: String? = null,

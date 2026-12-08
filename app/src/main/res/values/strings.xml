@@ -113,4 +113,13 @@
     <string name="profile_recent_games">Últimas partidas</string>
     <string name="profile_history_empty">Juega tu primera partida para ver tu historial guardado en Room.</string>
     <string name="profile_history_row_meta">%1$d/%2$d aciertos · racha x%3$d</string>
+
+    <string name="game_timer_seconds">%1$ds</string>
+    <string name="game_streak_badge">x%1$d</string>
+    <string name="game_feedback_correct">¡Correcto! +%1$d pts</string>
+    <string name="game_feedback_wrong">Respuesta incorrecta</string>
+    <string name="game_feedback_time_up">¡Se acabó el tiempo!</string>
+    <string name="game_did_you_know">¿Sabías que...?</string>
+    <string name="game_continue">Continuar</string>
+    <string name="game_see_results">Ver resultados</string>
 </resources>

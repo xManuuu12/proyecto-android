@@ -3,8 +3,8 @@ package com.equipo.ecoquiz.features.game
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -55,28 +55,30 @@ class QuestionRotationTest {
 
         // Game 1: play all 10 questions
         val vm1 = GameViewModel(repo, initialCategory = "reciclaje", seenTracker = tracker)
-        advanceUntilIdle()
+        runCurrent()
         val game1Ids = vm1.state.value.questions.map { it.id }.toSet()
         assertEquals(10, game1Ids.size)
         repeat(10) {
             vm1.answer(0, "Manuel", "sub-1")
-            advanceUntilIdle()
+            vm1.nextQuestion("Manuel", "sub-1")
+            runCurrent()
         }
 
         // Game 2: must select the other 10 unseen questions with ZERO overlap
         val vm2 = GameViewModel(repo, initialCategory = "reciclaje", seenTracker = tracker)
-        advanceUntilIdle()
+        runCurrent()
         val game2Ids = vm2.state.value.questions.map { it.id }.toSet()
         assertEquals(10, game2Ids.size)
         assertTrue(game1Ids.intersect(game2Ids).isEmpty())
         repeat(10) {
             vm2.answer(0, "Manuel", "sub-1")
-            advanceUntilIdle()
+            vm2.nextQuestion("Manuel", "sub-1")
+            runCurrent()
         }
 
         // Game 3: all 20 seen -> cycle resets cleanly and returns 10 playable questions
         val vm3 = GameViewModel(repo, initialCategory = "reciclaje", seenTracker = tracker)
-        advanceUntilIdle()
+        runCurrent()
         assertEquals(10, vm3.state.value.questions.size)
         assertTrue(tracker.getSeenIds("reciclaje").isEmpty())
     }
