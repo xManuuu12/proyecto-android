@@ -48,3 +48,26 @@ Abre Swagger en `http://localhost:3000/api-docs` y el estado en `http://localhos
 - **Colas (CloudAMQP / RabbitMQ):** productor no bloqueante + consumidor `game.finished` con `ack`/`nack` y métricas en `/health`
 - **Vibecoding:** registro completo de sesiones y guía de demo en [`AI_LOG.md`](AI_LOG.md)
 - **Cobertura automatizada:** **38 tests** en backend (`npm test`) y **61 tests** unitarios en Android (`testDebugUnitTest`)
+
+## Rúbrica Oficial del Proyecto Integrador (115 pts)
+
+| Rubro / Extra | Puntaje | Evidencia en el repositorio |
+| :--- | :---: | :--- |
+| Requisitos base del proyecto | 100 pts | App Android en `app/` y backend API en `ecoquiz-api/` |
+| Base de Datos NoSQL | +3 pts | Persistencia y configuración de datos en `ecoquiz-api/` |
+| Colas de Mensajes | +3 pts | Integración con CloudAMQP / RabbitMQ y pruebas en `ecoquiz-api/test/rabbitmq.test.js` |
+| Vibecoding IA | +3 pts | Flujo asistido con agentes y documentación en `AGENTS.md` y `AI_LOG.md` |
+| Room Persistencia | +3 pts | Base de datos local con Room (`AppDatabase.kt`) y caché offline |
+| CI/CD & Traducciones | +3 pts | Workflows en `.github/` y pruebas de internacionalización (`i18n`) |
+
+## Equipo
+
+- `@xManuuu12`
+- `@LuisTovar13`
+- `@DSVALDETANO`
+
+## Compilar e instalar el APK (Debug)
+
+1. Abre el proyecto en **Android Studio** y espera a que sincronice Gradle.
+2. Ve al menú superior **Build -> Build Bundle(s) / APK(s) -> Build APK(s)**.
+3. Instala el `.apk` generado en tu dispositivo o emulador (no subas archivos `.apk` al repositorio).
