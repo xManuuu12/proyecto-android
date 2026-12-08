@@ -97,4 +97,20 @@
 
     <string name="sound_mute">Silenciar sonidos</string>
     <string name="sound_unmute">Activar sonidos</string>
+
+    <string name="result_badge_label">Insignia de partida · %1$d%%</string>
+    <string name="result_max_streak_label">Racha máx.</string>
+    <string name="result_co2_label">CO₂ ahorrado</string>
+    <string name="result_co2_value">%1$s kg</string>
+    <string name="result_accuracy_label">Precisión</string>
+    <string name="result_share_button">Compartir resultado</string>
+    <string name="result_share_chooser">Compartir tu resultado de EcoQuiz</string>
+    <string name="result_share_message">¡Logré %1$d pts (%2$d/%3$d aciertos, racha x%4$d) en EcoQuiz y ahorré %5$s kg simbólicos de CO₂ con insignia %6$s! 🌱🌍</string>
+
+    <string name="profile_best_score">Mejor puntaje</string>
+    <string name="profile_best_streak">Mejor racha</string>
+    <string name="profile_co2_saved">CO₂ ahorrado</string>
+    <string name="profile_recent_games">Últimas partidas</string>
+    <string name="profile_history_empty">Juega tu primera partida para ver tu historial guardado en Room.</string>
+    <string name="profile_history_row_meta">%1$d/%2$d aciertos · racha x%3$d</string>
 </resources>

@@ -27,6 +27,8 @@ data class GameState(
     val answeredCount: Int = 0,
     val score: Int = 0,
     val correctCount: Int = 0,
+    val currentStreak: Int = 0,
+    val maxStreak: Int = 0,
     val lives: Int = MAX_LIVES,
     val maxLives: Int = MAX_LIVES,
     val selectedOption: Int? = null,
@@ -165,6 +167,8 @@ class GameViewModel(
         val isCorrect = index == question.correctIndex
         val newScore = if (isCorrect) currentState.score + 10 else currentState.score
         val newCorrectCount = if (isCorrect) currentState.correctCount + 1 else currentState.correctCount
+        val newStreak = if (isCorrect) currentState.currentStreak + 1 else 0
+        val newMaxStreak = maxOf(currentState.maxStreak, newStreak)
         val newAnsweredCount = currentState.answeredCount + 1
         val newLives = if (currentState.isEndless && !isCorrect) {
             (currentState.lives - 1).coerceAtLeast(0)
@@ -177,6 +181,8 @@ class GameViewModel(
                 selectedOption = index,
                 score = newScore,
                 correctCount = newCorrectCount,
+                currentStreak = newStreak,
+                maxStreak = newMaxStreak,
                 answeredCount = newAnsweredCount,
                 lives = newLives
             )

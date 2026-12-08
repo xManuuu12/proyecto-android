@@ -74,7 +74,7 @@ fun GameScreen(
     soundEnabled: Boolean = true,
     onToggleSound: () -> Unit = {},
     onOpenRanking: () -> Unit,
-    onFinish: (score: Int, correct: Int, total: Int) -> Unit
+    onFinish: (score: Int, correct: Int, total: Int, maxStreak: Int) -> Unit
 ) {
     val state by vm.state.collectAsState()
     val context = LocalContext.current
@@ -88,7 +88,7 @@ fun GameScreen(
     LaunchedEffect(state.finished) {
         if (state.finished) {
             val totalAnswered = if (state.isEndless) state.answeredCount else state.questions.size
-            onFinish(state.score, state.correctCount, totalAnswered)
+            onFinish(state.score, state.correctCount, totalAnswered, state.maxStreak)
         }
     }
 

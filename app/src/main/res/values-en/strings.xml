@@ -97,4 +97,20 @@
 
     <string name="sound_mute">Mute sounds</string>
     <string name="sound_unmute">Enable sounds</string>
+
+    <string name="result_badge_label">Round badge · %1$d%%</string>
+    <string name="result_max_streak_label">Best streak</string>
+    <string name="result_co2_label">CO₂ saved</string>
+    <string name="result_co2_value">%1$s kg</string>
+    <string name="result_accuracy_label">Accuracy</string>
+    <string name="result_share_button">Share result</string>
+    <string name="result_share_chooser">Share your EcoQuiz result</string>
+    <string name="result_share_message">I scored %1$d pts (%2$d/%3$d right, x%4$d streak) in EcoQuiz and saved %5$s symbolic kg of CO₂ with the %6$s badge! 🌱🌍</string>
+
+    <string name="profile_best_score">Best score</string>
+    <string name="profile_best_streak">Best streak</string>
+    <string name="profile_co2_saved">CO₂ saved</string>
+    <string name="profile_recent_games">Recent games</string>
+    <string name="profile_history_empty">Play your first game to see your Room match history.</string>
+    <string name="profile_history_row_meta">%1$d/%2$d right · x%3$d streak</string>
 </resources>

@@ -7,11 +7,18 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.equipo.ecoquiz.features.game.Question
 import com.equipo.ecoquiz.features.game.QuestionDao
+import com.equipo.ecoquiz.features.profile.GameHistoryDao
+import com.equipo.ecoquiz.features.profile.GameHistoryEntry
 
-@Database(entities = [Question::class], version = 2, exportSchema = false)
+@Database(
+    entities = [Question::class, GameHistoryEntry::class],
+    version = 3,
+    exportSchema = false
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun questionDao(): QuestionDao
+    abstract fun gameHistoryDao(): GameHistoryDao
 
     companion object {
         @Volatile
