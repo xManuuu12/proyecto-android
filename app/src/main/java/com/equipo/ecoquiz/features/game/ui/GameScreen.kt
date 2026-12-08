@@ -22,6 +22,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
@@ -36,9 +38,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -46,11 +50,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.equipo.ecoquiz.R
+import com.equipo.ecoquiz.core.audio.AndroidSoundEffectPlayer
+import com.equipo.ecoquiz.core.audio.AnswerSoundDispatcher
 import com.equipo.ecoquiz.core.theme.EcoGreen
 import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.ElyaAqua
@@ -64,10 +71,19 @@ fun GameScreen(
     vm: GameViewModel,
     userName: String,
     userId: String? = null,
+    soundEnabled: Boolean = true,
+    onToggleSound: () -> Unit = {},
     onOpenRanking: () -> Unit,
     onFinish: (score: Int, correct: Int, total: Int) -> Unit
 ) {
     val state by vm.state.collectAsState()
+    val context = LocalContext.current
+    val soundPlayer = remember(context) { AndroidSoundEffectPlayer(context) }
+    val soundDispatcher = remember(soundPlayer) { AnswerSoundDispatcher(soundPlayer) }
+
+    DisposableEffect(soundPlayer) {
+        onDispose { soundPlayer.release() }
+    }
 
     LaunchedEffect(state.finished) {
         if (state.finished) {
@@ -94,18 +110,46 @@ fun GameScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurface
             )
-            ElyaCard(
-                shape = CircleShape,
-                elevation = 4.dp,
-                contentPadding = PaddingValues(12.dp),
-                onClick = onOpenRanking
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.EmojiEvents,
-                    contentDescription = stringResource(R.string.ranking_title),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(EcoIconSize.Md)
-                )
+                ElyaCard(
+                    shape = CircleShape,
+                    elevation = 4.dp,
+                    contentPadding = PaddingValues(12.dp),
+                    onClick = onToggleSound
+                ) {
+                    Icon(
+                        imageVector = if (soundEnabled) {
+                            Icons.AutoMirrored.Outlined.VolumeUp
+                        } else {
+                            Icons.AutoMirrored.Outlined.VolumeOff
+                        },
+                        contentDescription = stringResource(
+                            if (soundEnabled) R.string.sound_mute else R.string.sound_unmute
+                        ),
+                        tint = if (soundEnabled) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(EcoIconSize.Md)
+                    )
+                }
+                ElyaCard(
+                    shape = CircleShape,
+                    elevation = 4.dp,
+                    contentPadding = PaddingValues(12.dp),
+                    onClick = onOpenRanking
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.EmojiEvents,
+                        contentDescription = stringResource(R.string.ranking_title),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(EcoIconSize.Md)
+                    )
+                }
             }
         }
 
@@ -288,7 +332,16 @@ fun GameScreen(
                 }
 
                 Button(
-                    onClick = { vm.answer(index, userName, userId) },
+                    onClick = {
+                        soundDispatcher.onOptionSelected(
+                            selectedIndex = index,
+                            correctIndex = question.correctIndex,
+                            alreadyAnswered = selected != null,
+                            eliminatedIndices = state.eliminatedOptionIndices,
+                            soundEnabled = soundEnabled
+                        )
+                        vm.answer(index, userName, userId)
+                    },
                     enabled = selected == null && !eliminated,
                     shape = RoundedCornerShape(16.dp),
                     border = border,

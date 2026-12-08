@@ -94,4 +94,7 @@
     <string name="ranking_points_to_next">A %1$d pts de superar a %2$s (#%3$d)</string>
     <string name="home_daily_streak">%1$d días de racha</string>
     <string name="home_daily_streak_one">1 día de racha</string>
+
+    <string name="sound_mute">Silenciar sonidos</string>
+    <string name="sound_unmute">Activar sonidos</string>
 </resources>

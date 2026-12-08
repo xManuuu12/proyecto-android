@@ -94,4 +94,7 @@
     <string name="ranking_points_to_next">%1$d pts behind %2$s (#%3$d)</string>
     <string name="home_daily_streak">%1$d day streak</string>
     <string name="home_daily_streak_one">1 day streak</string>
+
+    <string name="sound_mute">Mute sounds</string>
+    <string name="sound_unmute">Enable sounds</string>
 </resources>

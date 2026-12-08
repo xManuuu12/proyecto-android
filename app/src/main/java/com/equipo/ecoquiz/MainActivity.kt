@@ -57,6 +57,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.equipo.ecoquiz.core.audio.SoundSettingsStore
 import com.equipo.ecoquiz.core.di.AppContainer
 import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.EcoQuizTheme
@@ -140,11 +141,13 @@ private fun buildResultRoute(
 private fun EcoQuizNavGraph(container: AppContainer) {
     val context = LocalContext.current
     val streakStore = remember(context) { DailyStreakStore(context) }
+    val soundSettingsStore = remember(context) { SoundSettingsStore(context) }
     val navController = rememberNavController()
     var currentUser by remember { mutableStateOf<User?>(null) }
     var totalXp by remember { mutableIntStateOf(0) }
     var gamesPlayed by remember { mutableIntStateOf(0) }
     var dailyStreak by remember { mutableIntStateOf(0) }
+    var soundEnabled by remember { mutableStateOf(soundSettingsStore.isSoundEnabled()) }
     var selectedCategory by remember { mutableStateOf(QuizCategory.ALL) }
     var selectedAvatar by remember { mutableStateOf(EcoAvatar.INITIAL) }
 
@@ -235,6 +238,12 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     vm = gameVm,
                     userName = userName,
                     userId = accountId,
+                    soundEnabled = soundEnabled,
+                    onToggleSound = {
+                        val next = !soundEnabled
+                        soundEnabled = next
+                        soundSettingsStore.setSoundEnabled(next)
+                    },
                     onOpenRanking = {
                         navController.navigate(BottomNavDestination.RANKING.route) {
                             launchSingleTop = true
@@ -293,6 +302,7 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     total = total,
                     isEndless = mode == GameMode.RANKED_ENDLESS,
                     leveledUpRank = leveledUpRank,
+                    soundEnabled = soundEnabled,
                     onPlayAgain = {
                         navController.navigate(buildGameRoute(userName, category, mode)) {
                             popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}&mode={mode}&leveledUp={leveledUp}") {
