@@ -1,4 +1,5 @@
 require('dotenv').config();
+const crypto = require('crypto');
 const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
@@ -321,6 +322,252 @@ function createQuestionsHandler({
  */
 app.get('/api/questions', createQuestionsHandler());
 
+function normalizeQuestionText(text) {
+  return String(text || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function timingSafeTokenMatch(provided, expected) {
+  if (typeof provided !== 'string' || typeof expected !== 'string') return false;
+  const a = Buffer.from(provided, 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length || a.length === 0) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function parseRawQuestionsText(rawText) {
+  const lines = String(rawText || '').split(/\r?\n/);
+  const items = [];
+  const errors = [];
+
+  lines.forEach((rawLine, idx) => {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) return;
+    const parts = line.split('|').map((part) => part.trim());
+    if (parts.length < 8) {
+      errors.push(
+        `Línea ${idx + 1}: se esperan 8 campos separados por '|' (pregunta | op1 | op2 | op3 | op4 | indiceCorrecto | categoria | explicacion)`
+      );
+      return;
+    }
+    const [text, op1, op2, op3, op4, rawIndex, category, ...explanationParts] = parts;
+    const correctIndex = /^\d+$/.test(rawIndex) ? Number(rawIndex) : NaN;
+    items.push({
+      text,
+      options: [op1, op2, op3, op4],
+      correctIndex,
+      category,
+      explanation: explanationParts.join(' | ').trim()
+    });
+  });
+
+  return { items, errors };
+}
+
+function validateQuestionItem(item, label) {
+  if (!item || typeof item !== 'object') {
+    return { error: `${label}: objeto de pregunta inválido` };
+  }
+  const text = typeof item.text === 'string' ? item.text.trim() : '';
+  if (!text) return { error: `${label}: text es requerido` };
+
+  if (!Array.isArray(item.options) || item.options.length !== 4) {
+    return { error: `${label}: options debe tener exactamente 4 opciones` };
+  }
+  const options = item.options.map((opt) => (typeof opt === 'string' ? opt.trim() : ''));
+  if (options.some((opt) => !opt)) {
+    return { error: `${label}: todas las opciones deben ser textos no vacíos` };
+  }
+
+  const correctIndex = item.correctIndex;
+  if (!Number.isInteger(correctIndex) || correctIndex < 0 || correctIndex >= options.length) {
+    return { error: `${label}: correctIndex debe ser un entero entre 0 y ${options.length - 1}` };
+  }
+
+  const category = typeof item.category === 'string' ? item.category.trim().toLowerCase() : '';
+  if (!Question.VALID_CATEGORIES.includes(category)) {
+    return {
+      error: `${label}: category inválida (${Question.VALID_CATEGORIES.join(', ')})`
+    };
+  }
+
+  const explanation = typeof item.explanation === 'string' ? item.explanation.trim() : '';
+  if (!explanation) {
+    return { error: `${label}: explanation es requerida` };
+  }
+
+  return {
+    value: {
+      text,
+      options,
+      correctIndex,
+      category,
+      explanation
+    }
+  };
+}
+
+function extractAdminToken(req) {
+  const headers = req?.headers || {};
+  const direct = headers['x-admin-token'] || headers['X-Admin-Token'];
+  if (typeof direct === 'string' && direct.trim()) return direct.trim();
+  const auth = headers.authorization || headers.Authorization;
+  if (typeof auth === 'string' && auth.toLowerCase().startsWith('bearer ')) {
+    return auth.slice(7).trim();
+  }
+  return '';
+}
+
+function createQuestionsImportHandler({
+  getAdminToken = () => process.env.ADMIN_IMPORT_TOKEN,
+  findExistingTexts = async () => {
+    const docs = await Question.find({}, { text: 1 }).lean();
+    return docs.map((d) => d.text);
+  },
+  insertQuestions = (items) => Question.insertMany(items)
+} = {}) {
+  return async (req, res) => {
+    try {
+      const expectedToken = String(getAdminToken() || '').trim();
+      if (!expectedToken) {
+        return res
+          .status(503)
+          .json({ error: 'ADMIN_IMPORT_TOKEN no está configurada en el servidor' });
+      }
+      const providedToken = extractAdminToken(req);
+      if (!timingSafeTokenMatch(providedToken, expectedToken)) {
+        return res.status(401).json({ error: 'Token de importación inválido o ausente' });
+      }
+
+      const body = req.body || {};
+      let rawItems = null;
+      const errors = [];
+
+      if (Array.isArray(body.questions)) {
+        rawItems = body.questions;
+      } else if (typeof body.rawText === 'string' && body.rawText.trim().length > 0) {
+        const parsed = parseRawQuestionsText(body.rawText);
+        rawItems = parsed.items;
+        errors.push(...parsed.errors);
+      } else {
+        return res.status(400).json({
+          error: 'Debes enviar un arreglo "questions" o un bloque "rawText" no vacío'
+        });
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).json({
+          error: 'Hay líneas inválidas en rawText',
+          details: errors
+        });
+      }
+
+      if (!rawItems || rawItems.length === 0) {
+        return res.status(400).json({ error: 'No se encontraron preguntas para importar' });
+      }
+
+      const validItems = [];
+      rawItems.forEach((item, idx) => {
+        const result = validateQuestionItem(item, `Pregunta #${idx + 1}`);
+        if (result.error) {
+          errors.push(result.error);
+        } else {
+          validItems.push(result.value);
+        }
+      });
+
+      if (errors.length > 0) {
+        return res.status(400).json({
+          error: 'Hay preguntas inválidas en el lote',
+          details: errors
+        });
+      }
+
+      const existingTexts = await findExistingTexts();
+      const seenKeys = new Set(existingTexts.map((t) => normalizeQuestionText(t)));
+      const toInsert = [];
+      let skippedDuplicates = 0;
+
+      for (const item of validItems) {
+        const key = normalizeQuestionText(item.text);
+        if (seenKeys.has(key)) {
+          skippedDuplicates += 1;
+          continue;
+        }
+        seenKeys.add(key);
+        toInsert.push(item);
+      }
+
+      if (toInsert.length > 0) {
+        await insertQuestions(toInsert);
+      }
+
+      res.status(201).json({
+        inserted: toInsert.length,
+        skippedDuplicates,
+        total: validItems.length
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
+/**
+ * @swagger
+ * /api/questions/import:
+ *   post:
+ *     summary: Importa un lote de preguntas en JSON o texto delimitado con validación y deduplicación
+ *     parameters:
+ *       - in: header
+ *         name: x-admin-token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: Token configurado en ADMIN_IMPORT_TOKEN
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               questions:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required: [text, options, correctIndex, category, explanation]
+ *                   properties:
+ *                     text:
+ *                       type: string
+ *                     options:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                     correctIndex:
+ *                       type: integer
+ *                     category:
+ *                       type: string
+ *                       enum: [reciclaje, energia, habitos]
+ *                     explanation:
+ *                       type: string
+ *               rawText:
+ *                 type: string
+ *                 description: Líneas con formato pregunta | op1 | op2 | op3 | op4 | indiceCorrecto | categoria | explicacion
+ *     responses:
+ *       201:
+ *         description: Resumen de importación (inserted, skippedDuplicates, total)
+ *       400:
+ *         description: Formato o campos inválidos
+ *       401:
+ *         description: Token administrativo inválido o ausente
+ *       503:
+ *         description: ADMIN_IMPORT_TOKEN no configurado en el servidor
+ */
+app.post('/api/questions/import', createQuestionsImportHandler());
+
 /**
  * @swagger
  * /api/scores:
@@ -631,6 +878,9 @@ module.exports = {
   app,
   createGoogleAuthHandler,
   createQuestionsHandler,
+  createQuestionsImportHandler,
+  parseRawQuestionsText,
+  normalizeQuestionText,
   createRabbitMQManager,
   createScoresPostHandler,
   createScoresXpPatchHandler,

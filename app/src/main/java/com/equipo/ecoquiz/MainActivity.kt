@@ -259,7 +259,8 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         repo = container.gameRepository,
                         category = category,
                         mode = mode,
-                        playerXp = totalXp
+                        playerXp = totalXp,
+                        seenTracker = container.seenQuestionsTracker
                     )
                 )
                 val accountId = resolveAccountId(currentUser, userName)
