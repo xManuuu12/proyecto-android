@@ -113,4 +113,13 @@
     <string name="profile_recent_games">Recent games</string>
     <string name="profile_history_empty">Play your first game to see your Room match history.</string>
     <string name="profile_history_row_meta">%1$d/%2$d right · x%3$d streak</string>
+
+    <string name="game_timer_seconds">%1$ds</string>
+    <string name="game_streak_badge">x%1$d</string>
+    <string name="game_feedback_correct">Correct! +%1$d pts</string>
+    <string name="game_feedback_wrong">Incorrect answer</string>
+    <string name="game_feedback_time_up">Time is up!</string>
+    <string name="game_did_you_know">Did you know...?</string>
+    <string name="game_continue">Continue</string>
+    <string name="game_see_results">See results</string>
 </resources>

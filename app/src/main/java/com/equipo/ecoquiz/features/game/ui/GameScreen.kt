@@ -1,5 +1,11 @@
 package com.equipo.ecoquiz.features.game.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,14 +28,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.outlined.VolumeOff
 import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Filter2
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.SkipNext
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,7 +60,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -63,8 +75,12 @@ import com.equipo.ecoquiz.core.theme.EcoIconSize
 import com.equipo.ecoquiz.core.theme.ElyaAqua
 import com.equipo.ecoquiz.core.theme.ElyaAquaBright
 import com.equipo.ecoquiz.core.theme.ElyaCard
+import com.equipo.ecoquiz.core.theme.ElyaPrimaryButton
+import com.equipo.ecoquiz.features.game.GameState
 import com.equipo.ecoquiz.features.game.GameViewModel
 import com.equipo.ecoquiz.features.home.EcoRank
+
+private val StreakFireColor = Color(0xFFF97316)
 
 @Composable
 fun GameScreen(
@@ -78,6 +94,8 @@ fun GameScreen(
 ) {
     val state by vm.state.collectAsState()
     val context = LocalContext.current
+    val haptics = LocalHapticFeedback.current
+    val scrollState = rememberScrollState()
     val soundPlayer = remember(context) { AndroidSoundEffectPlayer(context) }
     val soundDispatcher = remember(soundPlayer) { AnswerSoundDispatcher(soundPlayer) }
 
@@ -89,6 +107,23 @@ fun GameScreen(
         if (state.finished) {
             val totalAnswered = if (state.isEndless) state.answeredCount else state.questions.size
             onFinish(state.score, state.correctCount, totalAnswered, state.maxStreak)
+        }
+    }
+
+    LaunchedEffect(state.isTimeUp) {
+        if (state.isTimeUp) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (soundEnabled) {
+                soundPlayer.playWrong()
+            }
+        }
+    }
+
+    LaunchedEffect(state.isAwaitingContinue, state.current) {
+        if (state.isAwaitingContinue) {
+            scrollState.animateScrollTo(scrollState.maxValue)
+        } else {
+            scrollState.animateScrollTo(0)
         }
     }
 
@@ -165,13 +200,21 @@ fun GameScreen(
 
         val question = state.questions[state.current]
         val progress = (state.current + 1).toFloat() / state.questions.size.toFloat()
+        val timerFraction by animateFloatAsState(
+            targetValue = (state.timeLeftSeconds.toFloat() / GameState.QUESTION_TIME_SECONDS.toFloat())
+                .coerceIn(0f, 1f),
+            animationSpec = tween(durationMillis = 300),
+            label = "timerFraction"
+        )
+        val isLowTime = state.timeLeftSeconds <= 5
+        val timerColor = if (isLowTime) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(top = 16.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .verticalScroll(scrollState)
+                .padding(top = 14.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (state.isOffline) {
                 Surface(
@@ -201,7 +244,7 @@ fun GameScreen(
                         Text(
                             text = stringResource(
                                 R.string.endless_question_number,
-                                state.answeredCount + 1
+                                if (state.isAwaitingContinue) state.answeredCount else state.answeredCount + 1
                             ),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -234,17 +277,101 @@ fun GameScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.primaryContainer
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.score, state.score),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                    )
+                    AnimatedVisibility(visible = state.currentStreak >= 2) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = StreakFireColor.copy(alpha = 0.16f),
+                            border = BorderStroke(1.dp, StreakFireColor.copy(alpha = 0.45f))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LocalFireDepartment,
+                                    contentDescription = null,
+                                    tint = StreakFireColor,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.game_streak_badge, state.currentStreak),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = StreakFireColor
+                                )
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = timerColor.copy(alpha = if (isLowTime) 0.16f else 0.12f),
+                        border = if (isLowTime) BorderStroke(1.dp, timerColor.copy(alpha = 0.5f)) else null
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Timer,
+                                contentDescription = null,
+                                tint = timerColor,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.game_timer_seconds, state.timeLeftSeconds),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = timerColor
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = MaterialTheme.colorScheme.primaryContainer
+                    ) {
+                        Text(
+                            text = stringResource(R.string.score, state.score),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                 }
+            }
+
+            // 15-second countdown bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(7.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(timerFraction)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(
+                            if (isLowTime) {
+                                Brush.horizontalGradient(
+                                    listOf(MaterialTheme.colorScheme.error, StreakFireColor)
+                                )
+                            } else {
+                                Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua))
+                            }
+                        )
+                )
             }
 
             if (state.isEndless) {
@@ -276,31 +403,29 @@ fun GameScreen(
                     )
                 }
             } else {
-                // Clean Elya aqua progress track
+                // Subtle classic quiz progress bar
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(8.dp)
+                        .height(4.dp)
                         .clip(RoundedCornerShape(99.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(progress.coerceIn(0.05f, 1f))
                             .fillMaxHeight()
                             .clip(RoundedCornerShape(99.dp))
-                            .background(Brush.horizontalGradient(listOf(ElyaAquaBright, ElyaAqua)))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(2.dp))
 
             ElyaCard(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 elevation = 10.dp,
-                contentPadding = PaddingValues(22.dp)
+                contentPadding = PaddingValues(20.dp)
             ) {
                 Text(
                     text = question.text,
@@ -309,23 +434,22 @@ fun GameScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(2.dp))
-
             question.options.forEachIndexed { index, optionText ->
+                val revealed = state.isAwaitingContinue
                 val selected = state.selectedOption
                 val eliminated = index in state.eliminatedOptionIndices
                 val containerColor = when {
-                    selected == null -> MaterialTheme.colorScheme.surface
+                    !revealed -> MaterialTheme.colorScheme.surface
                     index == question.correctIndex -> EcoGreen
                     index == selected -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.surfaceVariant
                 }
                 val contentColor = when {
-                    selected == null -> MaterialTheme.colorScheme.onSurface
+                    !revealed -> MaterialTheme.colorScheme.onSurface
                     index == question.correctIndex || index == selected -> Color.White
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                val border = if (selected == null && !eliminated) {
+                val border = if (!revealed && !eliminated) {
                     BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
                 } else {
                     null
@@ -333,16 +457,20 @@ fun GameScreen(
 
                 Button(
                     onClick = {
+                        val isCorrect = index == question.correctIndex
+                        haptics.performHapticFeedback(
+                            if (isCorrect) HapticFeedbackType.TextHandleMove else HapticFeedbackType.LongPress
+                        )
                         soundDispatcher.onOptionSelected(
                             selectedIndex = index,
                             correctIndex = question.correctIndex,
-                            alreadyAnswered = selected != null,
+                            alreadyAnswered = revealed,
                             eliminatedIndices = state.eliminatedOptionIndices,
                             soundEnabled = soundEnabled
                         )
                         vm.answer(index, userName, userId)
                     },
-                    enabled = selected == null && !eliminated,
+                    enabled = !revealed && !eliminated,
                     shape = RoundedCornerShape(16.dp),
                     border = border,
                     elevation = ButtonDefaults.buttonElevation(
@@ -360,7 +488,7 @@ fun GameScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .alpha(if (eliminated && selected == null) 0.28f else 1f)
+                        .alpha(if (eliminated && !revealed) 0.28f else 1f)
                 ) {
                     Text(
                         text = optionText,
@@ -368,6 +496,79 @@ fun GameScreen(
                         fontWeight = FontWeight.Medium,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            AnimatedVisibility(
+                visible = state.isAwaitingContinue,
+                enter = fadeIn(tween(200)) + expandVertically(tween(220)),
+                exit = fadeOut(tween(140))
+            ) {
+                val answeredCorrectly = state.selectedOption == question.correctIndex && !state.isTimeUp
+                val feedbackAccent = if (answeredCorrectly) EcoGreen else MaterialTheme.colorScheme.error
+                val feedbackHeadline = when {
+                    answeredCorrectly -> stringResource(R.string.game_feedback_correct, state.lastPointsEarned)
+                    state.isTimeUp -> stringResource(R.string.game_feedback_time_up)
+                    else -> stringResource(R.string.game_feedback_wrong)
+                }
+
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = feedbackAccent.copy(alpha = 0.12f),
+                        border = BorderStroke(1.2.dp, feedbackAccent.copy(alpha = 0.4f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = feedbackHeadline,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = feedbackAccent
+                            )
+                            if (question.explanation.isNotBlank()) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.Top
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Lightbulb,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier
+                                            .padding(top = 2.dp)
+                                            .size(18.dp)
+                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = stringResource(R.string.game_did_you_know),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            text = question.explanation,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    ElyaPrimaryButton(
+                        text = stringResource(
+                            if (state.isLastStep) R.string.game_see_results else R.string.game_continue
+                        ),
+                        onClick = { vm.nextQuestion(userName, userId) },
+                        trailingIcon = Icons.AutoMirrored.Filled.ArrowForward
                     )
                 }
             }
