@@ -52,6 +52,34 @@ class GameRepository(
         }
     }
 
+    suspend fun syncPlayerProgress(
+        userId: String,
+        userName: String,
+        totalXp: Int,
+        gamesPlayed: Int
+    ): PlayerProgressResponse? {
+        return try {
+            api.syncPlayerXp(
+                XpSyncRequest(
+                    userId = userId,
+                    userName = userName,
+                    totalXp = totalXp,
+                    gamesPlayed = gamesPlayed
+                )
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    suspend fun fetchPlayerProgress(userId: String): PlayerProgressResponse? {
+        return try {
+            api.getPlayerProgress(userId)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun Question.normalized(): Question {
         @Suppress("SENSELESS_COMPARISON")
         val safeCategory = if (category == null || category.isBlank()) {

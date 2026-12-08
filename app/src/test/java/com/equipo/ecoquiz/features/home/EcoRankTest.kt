@@ -153,4 +153,20 @@ class EcoRankTest {
         assertEquals(1, afterGap.streak)
         assertEquals(20_003L, afterGap.lastActiveEpochDay)
     }
+
+    @Test
+    fun `player progress merger preserves highest XP games and valid unlocked avatar`() {
+        val local = PlayerProgress(totalXp = 120, gamesPlayed = 2, selectedAvatar = EcoAvatar.SPROUT)
+        val mergedFromCloud = PlayerProgressMerger.merge(local, remoteXp = 340, remoteGamesPlayed = 6)
+
+        assertEquals(340, mergedFromCloud.totalXp)
+        assertEquals(6, mergedFromCloud.gamesPlayed)
+        assertEquals(EcoAvatar.SPROUT, mergedFromCloud.selectedAvatar)
+
+        val localAhead = PlayerProgress(totalXp = 450, gamesPlayed = 8, selectedAvatar = EcoAvatar.SHIELD)
+        val mergedOfflineAhead = PlayerProgressMerger.merge(localAhead, remoteXp = 200, remoteGamesPlayed = 4)
+        assertEquals(450, mergedOfflineAhead.totalXp)
+        assertEquals(8, mergedOfflineAhead.gamesPlayed)
+        assertEquals(EcoAvatar.SHIELD, mergedOfflineAhead.selectedAvatar)
+    }
 }

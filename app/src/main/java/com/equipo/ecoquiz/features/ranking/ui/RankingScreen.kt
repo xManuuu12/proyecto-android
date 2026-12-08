@@ -61,7 +61,8 @@ fun RankingScreen(
     onBack: () -> Unit,
     showBackButton: Boolean = true,
     currentUserId: String? = null,
-    currentUserName: String? = null
+    currentUserName: String? = null,
+    currentUserXp: Int = 0
 ) {
     val state by viewModel.state.collectAsState()
     val standing = findPlayerStanding(state.scores, currentUserId, currentUserName)
@@ -317,7 +318,12 @@ fun RankingScreen(
                                                     }
                                                 }
                                             }
-                                            val playerRank = EcoRank.fromXp(score.points)
+                                            val rankXp = if (isCurrentUser) {
+                                                maxOf(score.effectiveXp, currentUserXp)
+                                            } else {
+                                                score.effectiveXp
+                                            }
+                                            val playerRank = EcoRank.fromXp(rankXp)
                                             val rankTint = if (isLeader) Color.White else Color(playerRank.accentHex)
                                             val rankIcon = when (playerRank) {
                                                 EcoRank.SEED -> Icons.Outlined.Eco

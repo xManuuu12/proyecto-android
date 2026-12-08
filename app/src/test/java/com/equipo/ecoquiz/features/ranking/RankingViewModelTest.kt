@@ -184,4 +184,13 @@ class RankingViewModelTest {
         val missing = findPlayerStanding(scores, "sub-other", "Other")
         assertNull(missing)
     }
+
+    @Test
+    fun `score effectiveXp prefers higher totalXp over single-run high score for rank badge`() {
+        val upgraded = Score("Manuel", points = 140, totalXp = 340)
+        assertEquals(340, upgraded.effectiveXp)
+
+        val legacy = Score("Ana", points = 120, totalXp = null)
+        assertEquals(120, legacy.effectiveXp)
+    }
 }

@@ -4,8 +4,12 @@ data class Score(
     val userName: String,
     val points: Int,
     val createdAt: String? = null,
-    val userId: String? = null
-)
+    val userId: String? = null,
+    val totalXp: Int? = null
+) {
+    val effectiveXp: Int
+        get() = maxOf(totalXp ?: 0, points)
+}
 
 data class PlayerStanding(
     val rankPosition: Int,

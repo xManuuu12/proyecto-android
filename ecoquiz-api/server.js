@@ -357,8 +357,9 @@ function normalizeAccountKey({ userId, userName } = {}) {
 }
 
 function consolidateTopScores(docs, limit = 10) {
+  const rankedDocs = (docs || []).filter((doc) => doc && doc.hasRankedScore !== false);
   const userIdsByName = new Map();
-  for (const doc of docs || []) {
+  for (const doc of rankedDocs) {
     const cleanId = typeof doc?.userId === 'string' ? doc.userId.trim() : '';
     const normName = String(doc?.userName || '').trim().toLowerCase();
     if (cleanId && normName) {
@@ -368,7 +369,7 @@ function consolidateTopScores(docs, limit = 10) {
   }
 
   const accounts = new Map();
-  for (const doc of docs || []) {
+  for (const doc of rankedDocs) {
     const cleanName = String(doc?.userName || '').trim();
     if (!cleanName) continue;
     const normName = cleanName.toLowerCase();
@@ -379,6 +380,8 @@ function consolidateTopScores(docs, limit = 10) {
       (matchedIds && matchedIds.size === 1 ? Array.from(matchedIds)[0] : `name:${normName}`);
 
     const pts = typeof doc.points === 'number' && Number.isFinite(doc.points) ? doc.points : 0;
+    const rawXp = typeof doc.totalXp === 'number' && Number.isFinite(doc.totalXp) ? doc.totalXp : 0;
+    const effectiveXp = Math.max(rawXp, pts);
     const docCreatedAt = doc.createdAt || null;
     const docUpdatedAt = doc.updatedAt || docCreatedAt || null;
 
@@ -388,11 +391,13 @@ function consolidateTopScores(docs, limit = 10) {
         userId: cleanId || (canonicalKey.startsWith('name:') ? undefined : canonicalKey),
         userName: cleanName,
         points: pts,
+        totalXp: effectiveXp,
         createdAt: docCreatedAt,
         _latestAt: docUpdatedAt
       });
     } else {
       current.points = Math.max(current.points, pts);
+      current.totalXp = Math.max(current.totalXp, effectiveXp);
       if (!current.userId && cleanId) current.userId = cleanId;
       if (docCreatedAt && (!current.createdAt || new Date(docCreatedAt) < new Date(current.createdAt))) {
         current.createdAt = docCreatedAt;
@@ -424,12 +429,16 @@ function createScoresPostHandler({
   const persistScore =
     upsertScore ||
     createScore ||
-    (({ userId, userName, points }) =>
+    (({ userId, userName, points, totalXp, gamesPlayed }) =>
       Score.findOneAndUpdate(
         { userId },
         {
-          $set: { userName, updatedAt: new Date() },
-          $max: { points },
+          $set: { userName, hasRankedScore: true, updatedAt: new Date() },
+          $max: {
+            points,
+            totalXp: Math.max(totalXp, points),
+            gamesPlayed
+          },
           $setOnInsert: { userId, createdAt: new Date() }
         },
         { upsert: true, new: true }
@@ -437,17 +446,27 @@ function createScoresPostHandler({
 
   return async (req, res) => {
     try {
-      const { userId, userName, points } = req.body || {};
+      const { userId, userName, points, totalXp, gamesPlayed } = req.body || {};
       const cleanUserName = typeof userName === 'string' ? userName.trim() : '';
       if (!cleanUserName || typeof points !== 'number' || !Number.isFinite(points) || points < 0) {
         return res.status(400).json({ error: 'userName y points son requeridos' });
       }
       const cleanUserId = typeof userId === 'string' && userId.trim().length > 0 ? userId.trim() : null;
       const accountKey = normalizeAccountKey({ userId: cleanUserId, userName: cleanUserName });
+      const safeTotalXp =
+        typeof totalXp === 'number' && Number.isFinite(totalXp) && totalXp >= 0
+          ? Math.max(totalXp, points)
+          : points;
+      const safeGamesPlayed =
+        typeof gamesPlayed === 'number' && Number.isFinite(gamesPlayed) && gamesPlayed >= 0
+          ? Math.floor(gamesPlayed)
+          : 0;
       const saved = await persistScore({
         userId: accountKey,
         userName: cleanUserName,
-        points
+        points,
+        totalXp: safeTotalXp,
+        gamesPlayed: safeGamesPlayed
       });
 
       const eventPayload = cleanUserId
@@ -480,6 +499,81 @@ function createScoresPostHandler({
   };
 }
 
+function createScoresXpPatchHandler({
+  upsertProgress = ({ userId, userName, totalXp, gamesPlayed }) =>
+    Score.findOneAndUpdate(
+      { userId },
+      {
+        $set: { userName, updatedAt: new Date() },
+        $max: { totalXp, gamesPlayed },
+        $setOnInsert: { userId, points: 0, hasRankedScore: false, createdAt: new Date() }
+      },
+      { upsert: true, new: true }
+    )
+} = {}) {
+  return async (req, res) => {
+    try {
+      const { userId, userName, totalXp, gamesPlayed } = req.body || {};
+      const cleanUserName = typeof userName === 'string' ? userName.trim() : '';
+      const cleanUserId = typeof userId === 'string' ? userId.trim() : '';
+      if (
+        (!cleanUserId && !cleanUserName) ||
+        typeof totalXp !== 'number' ||
+        !Number.isFinite(totalXp) ||
+        totalXp < 0
+      ) {
+        return res.status(400).json({ error: 'userId/userName y totalXp son requeridos' });
+      }
+      const accountKey = normalizeAccountKey({ userId: cleanUserId, userName: cleanUserName });
+      const safeGamesPlayed =
+        typeof gamesPlayed === 'number' && Number.isFinite(gamesPlayed) && gamesPlayed >= 0
+          ? Math.floor(gamesPlayed)
+          : 0;
+      const saved = await upsertProgress({
+        userId: accountKey,
+        userName: cleanUserName || cleanUserId,
+        totalXp,
+        gamesPlayed: safeGamesPlayed
+      });
+      res.json({
+        userId: saved.userId || accountKey,
+        userName: saved.userName,
+        totalXp: Math.max(saved.totalXp || 0, saved.points || 0),
+        gamesPlayed: saved.gamesPlayed || 0,
+        bestScore: saved.hasRankedScore === false ? 0 : saved.points || 0
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
+function createPlayerProgressGetHandler({
+  findByUserId = (userId) => Score.findOne({ userId }).lean()
+} = {}) {
+  return async (req, res) => {
+    try {
+      const userId = String(req.params?.userId || '').trim();
+      if (!userId) {
+        return res.status(400).json({ error: 'userId es requerido' });
+      }
+      const doc = await findByUserId(userId);
+      if (!doc) {
+        return res.json({ userId, totalXp: 0, gamesPlayed: 0, bestScore: 0 });
+      }
+      res.json({
+        userId: doc.userId || userId,
+        userName: doc.userName,
+        totalXp: Math.max(doc.totalXp || 0, doc.points || 0),
+        gamesPlayed: doc.gamesPlayed || 0,
+        bestScore: doc.hasRankedScore === false ? 0 : doc.points || 0
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  };
+}
+
 function createScoresGetHandler({
   findAllScores = () => Score.find().lean()
 } = {}) {
@@ -494,6 +588,10 @@ function createScoresGetHandler({
 }
 
 app.post('/api/scores', createScoresPostHandler());
+
+app.patch('/api/scores/xp', createScoresXpPatchHandler());
+
+app.get('/api/scores/profile/:userId', createPlayerProgressGetHandler());
 
 app.get('/api/scores', createScoresGetHandler());
 
@@ -535,6 +633,8 @@ module.exports = {
   createQuestionsHandler,
   createRabbitMQManager,
   createScoresPostHandler,
+  createScoresXpPatchHandler,
+  createPlayerProgressGetHandler,
   createScoresGetHandler,
   consolidateTopScores,
   normalizeAccountKey,

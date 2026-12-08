@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,11 +77,15 @@ import com.equipo.ecoquiz.features.game.ui.ResultScreen
 import com.equipo.ecoquiz.features.home.DailyStreakStore
 import com.equipo.ecoquiz.features.home.EcoAvatar
 import com.equipo.ecoquiz.features.home.EcoRank
+import com.equipo.ecoquiz.features.home.PlayerProgress
+import com.equipo.ecoquiz.features.home.PlayerProgressMerger
+import com.equipo.ecoquiz.features.home.PlayerProgressStore
 import com.equipo.ecoquiz.features.home.QuizCategory
 import com.equipo.ecoquiz.features.home.ui.HomeScreen
 import com.equipo.ecoquiz.features.home.ui.ProfileScreen
 import com.equipo.ecoquiz.features.ranking.RankingViewModel
 import com.equipo.ecoquiz.features.ranking.ui.RankingScreen
+import kotlinx.coroutines.launch
 
 private enum class BottomNavDestination(
     val route: String,
@@ -140,8 +145,10 @@ private fun buildResultRoute(
 @Composable
 private fun EcoQuizNavGraph(container: AppContainer) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val streakStore = remember(context) { DailyStreakStore(context) }
     val soundSettingsStore = remember(context) { SoundSettingsStore(context) }
+    val progressStore = remember(context) { PlayerProgressStore(context) }
     val navController = rememberNavController()
     var currentUser by remember { mutableStateOf<User?>(null) }
     var totalXp by remember { mutableIntStateOf(0) }
@@ -180,7 +187,29 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     viewModel = authVm,
                     onAuthenticated = { user ->
                         currentUser = user
-                        dailyStreak = streakStore.getCurrentStreak(resolveAccountId(user, user.name))
+                        val accountId = resolveAccountId(user, user.name)
+                        val localProgress = progressStore.load(accountId)
+                        totalXp = localProgress.totalXp
+                        gamesPlayed = localProgress.gamesPlayed
+                        selectedAvatar = localProgress.selectedAvatar
+                        dailyStreak = streakStore.getCurrentStreak(accountId)
+
+                        scope.launch {
+                            val remote = container.gameRepository.fetchPlayerProgress(accountId)
+                            val stillSameUser = currentUser?.let { resolveAccountId(it, it.name) } == accountId
+                            if (remote != null && stillSameUser) {
+                                val merged = PlayerProgressMerger.merge(
+                                    local = progressStore.load(accountId),
+                                    remoteXp = remote.totalXp,
+                                    remoteGamesPlayed = remote.gamesPlayed
+                                )
+                                progressStore.save(accountId, merged)
+                                totalXp = merged.totalXp
+                                gamesPlayed = merged.gamesPlayed
+                                selectedAvatar = merged.selectedAvatar
+                            }
+                        }
+
                         navController.navigate(BottomNavDestination.HOME.route) {
                             popUpTo("login") { inclusive = true }
                         }
@@ -251,10 +280,28 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     },
                     onFinish = { score, correct, total ->
                         val previousXp = totalXp
-                        totalXp += score
-                        gamesPlayed += 1
+                        val updatedXp = totalXp + score
+                        val updatedGames = gamesPlayed + 1
+                        totalXp = updatedXp
+                        gamesPlayed = updatedGames
                         dailyStreak = streakStore.recordGamePlayed(accountId)
-                        val leveledUp = EcoRank.detectLevelUp(previousXp, totalXp)
+                        progressStore.save(
+                            accountId,
+                            PlayerProgress(
+                                totalXp = updatedXp,
+                                gamesPlayed = updatedGames,
+                                selectedAvatar = selectedAvatar
+                            )
+                        )
+                        scope.launch {
+                            container.gameRepository.syncPlayerProgress(
+                                userId = accountId,
+                                userName = userName,
+                                totalXp = updatedXp,
+                                gamesPlayed = updatedGames
+                            )
+                        }
+                        val leveledUp = EcoRank.detectLevelUp(previousXp, updatedXp)
                         navController.navigate(
                             buildResultRoute(userName, score, correct, total, category, mode, leveledUp)
                         ) {
@@ -336,18 +383,30 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                     onBack = { navController.popBackStack() },
                     showBackButton = false,
                     currentUserId = activeAccountId,
-                    currentUserName = currentUser?.name
+                    currentUserName = currentUser?.name,
+                    currentUserXp = totalXp
                 )
             }
 
             composable(BottomNavDestination.PROFILE.route) {
                 val user = currentUser ?: User(id = "guest", name = "EcoQuiz")
+                val accountId = resolveAccountId(currentUser, user.name)
                 ProfileScreen(
                     user = user,
                     totalXp = totalXp,
                     gamesPlayed = gamesPlayed,
                     selectedAvatar = selectedAvatar,
-                    onSelectAvatar = { selectedAvatar = it },
+                    onSelectAvatar = { avatar ->
+                        selectedAvatar = avatar
+                        progressStore.save(
+                            accountId,
+                            PlayerProgress(
+                                totalXp = totalXp,
+                                gamesPlayed = gamesPlayed,
+                                selectedAvatar = avatar
+                            )
+                        )
+                    },
                     onSignOut = {
                         currentUser = null
                         totalXp = 0
