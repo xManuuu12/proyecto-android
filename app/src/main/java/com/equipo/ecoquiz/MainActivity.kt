@@ -70,6 +70,8 @@ import com.equipo.ecoquiz.features.auth.ui.LoginScreen
 import com.equipo.ecoquiz.features.game.GameViewModel
 import com.equipo.ecoquiz.features.game.ui.GameScreen
 import com.equipo.ecoquiz.features.game.ui.ResultScreen
+import com.equipo.ecoquiz.features.home.EcoAvatar
+import com.equipo.ecoquiz.features.home.EcoRank
 import com.equipo.ecoquiz.features.home.QuizCategory
 import com.equipo.ecoquiz.features.home.ui.HomeScreen
 import com.equipo.ecoquiz.features.home.ui.ProfileScreen
@@ -113,15 +115,16 @@ private fun buildResultRoute(
     score: Int,
     correct: Int,
     total: Int,
-    category: String?
+    category: String?,
+    leveledUpRank: EcoRank? = null
 ): String {
     val encodedUser = Uri.encode(userName)
     val base = "result/$encodedUser/$score/$correct/$total"
-    return if (category.isNullOrBlank()) {
-        base
-    } else {
-        "$base?category=${Uri.encode(category)}"
+    val params = buildList {
+        if (!category.isNullOrBlank()) add("category=${Uri.encode(category)}")
+        if (leveledUpRank != null) add("leveledUp=${leveledUpRank.name}")
     }
+    return if (params.isEmpty()) base else "$base?${params.joinToString("&")}"
 }
 
 @Composable
@@ -205,10 +208,12 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                         }
                     },
                     onFinish = { score, correct, total ->
+                        val previousXp = totalXp
                         totalXp += score
                         gamesPlayed += 1
+                        val leveledUp = EcoRank.detectLevelUp(previousXp, totalXp)
                         navController.navigate(
-                            buildResultRoute(userName, score, correct, total, category)
+                            buildResultRoute(userName, score, correct, total, category, leveledUp)
                         ) {
                             popUpTo("game/{userName}?category={category}") { inclusive = true }
                         }
@@ -217,13 +222,18 @@ private fun EcoQuizNavGraph(container: AppContainer) {
             }
 
             composable(
-                route = "result/{userName}/{score}/{correct}/{total}?category={category}",
+                route = "result/{userName}/{score}/{correct}/{total}?category={category}&leveledUp={leveledUp}",
                 arguments = listOf(
                     navArgument("userName") { type = NavType.StringType },
                     navArgument("score") { type = NavType.IntType },
                     navArgument("correct") { type = NavType.IntType },
                     navArgument("total") { type = NavType.IntType },
                     navArgument("category") {
+                        type = NavType.StringType
+                        nullable = true
+                        defaultValue = null
+                    },
+                    navArgument("leveledUp") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
@@ -235,14 +245,16 @@ private fun EcoQuizNavGraph(container: AppContainer) {
                 val correct = backStack.arguments?.getInt("correct") ?: 0
                 val total = backStack.arguments?.getInt("total") ?: 10
                 val category = backStack.arguments?.getString("category")?.takeIf { it.isNotBlank() }
+                val leveledUpRank = EcoRank.fromNameOrNull(backStack.arguments?.getString("leveledUp"))
                 ResultScreen(
                     userName = userName,
                     score = score,
                     correct = correct,
                     total = total,
+                    leveledUpRank = leveledUpRank,
                     onPlayAgain = {
                         navController.navigate(buildGameRoute(userName, category)) {
-                            popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}") {
+                            popUpTo("result/{userName}/{score}/{correct}/{total}?category={category}&leveledUp={leveledUp}") {
                                 inclusive = true
                             }
                         }

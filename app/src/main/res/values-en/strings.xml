@@ -60,4 +60,21 @@
     <string name="back">Back</string>
     <string name="refresh">Refresh</string>
     <string name="retry">Retry</string>
+
+    <string name="level_up_title">Rank Up!</string>
+    <string name="level_up_subtitle">You reached a new eco rank</string>
+    <string name="level_up_unlocked_label">Reward unlocked</string>
+    <string name="level_up_continue">Awesome!</string>
+
+    <string name="rank_reward_seed">Initial avatar and Seed frame</string>
+    <string name="rank_reward_sprout">Sprout avatar + Sprout badge in Ranking</string>
+    <string name="rank_reward_guardian">Shield avatar + Green Guardian frame</string>
+    <string name="rank_reward_hero">Crown avatar + golden Eco Hero frame</string>
+
+    <string name="profile_avatars_title">Unlockable Avatars</string>
+    <string name="profile_avatar_locked_xp">%1$d XP</string>
+    <string name="avatar_initial">Initial</string>
+    <string name="avatar_sprout">Sprout</string>
+    <string name="avatar_shield">Shield</string>
+    <string name="avatar_crown">Crown</string>
 </resources>

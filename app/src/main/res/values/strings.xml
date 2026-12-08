@@ -60,4 +60,21 @@
     <string name="back">Volver</string>
     <string name="refresh">Actualizar</string>
     <string name="retry">Reintentar</string>
+
+    <string name="level_up_title">¡Subiste de rango!</string>
+    <string name="level_up_subtitle">Alcanzaste un nuevo nivel ecológico</string>
+    <string name="level_up_unlocked_label">Recompensa desbloqueada</string>
+    <string name="level_up_continue">¡Genial!</string>
+
+    <string name="rank_reward_seed">Avatar inicial y marco Semilla</string>
+    <string name="rank_reward_sprout">Avatar Brote + insignia Brote en Ranking</string>
+    <string name="rank_reward_guardian">Avatar Escudo + marco Guardián Verde</string>
+    <string name="rank_reward_hero">Avatar Corona + marco dorado Eco Héroe</string>
+
+    <string name="profile_avatars_title">Avatares desbloqueables</string>
+    <string name="profile_avatar_locked_xp">%1$d XP</string>
+    <string name="avatar_initial">Inicial</string>
+    <string name="avatar_sprout">Brote</string>
+    <string name="avatar_shield">Escudo</string>
+    <string name="avatar_crown">Corona</string>
 </resources>
