@@ -58,12 +58,14 @@ class GameViewModel(
     private val repo: GameRepository,
     private val initialCategory: String? = null,
     private val initialMode: GameMode = GameMode.CLASSIC,
-    private val initialPlayerXp: Int = 0
+    private val initialPlayerXp: Int = 0,
+    private val seenTracker: SeenQuestionsTracker = InMemorySeenQuestionsTracker()
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameState(mode = initialMode))
     val state = _state.asStateFlow()
 
     private var questionPool: List<Question> = emptyList()
+    private var activeScopeKey: String = QuestionRotationSelector.scopeKey(initialCategory, initialMode)
 
     init {
         loadGame(initialCategory, initialMode, initialPlayerXp)
@@ -77,6 +79,7 @@ class GameViewModel(
         viewModelScope.launch {
             val unlock5050 = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseFiftyFifty(playerXp)
             val unlockSkip = mode == GameMode.RANKED_ENDLESS && EcoRank.canUseSkip(playerXp)
+            activeScopeKey = QuestionRotationSelector.scopeKey(category, mode)
             _state.value = GameState(
                 mode = mode,
                 fiftyFiftyUnlocked = unlock5050,
@@ -86,11 +89,12 @@ class GameViewModel(
             val queryCategory = if (mode == GameMode.RANKED_ENDLESS) null else category
             val result = repo.getQuestions(queryCategory)
             questionPool = result.questions
-            val deck = if (mode == GameMode.RANKED_ENDLESS) {
-                result.questions.shuffled()
-            } else {
-                result.questions.shuffled().take(10)
-            }
+            val deck = QuestionRotationSelector.selectDeck(
+                pool = result.questions,
+                tracker = seenTracker,
+                scopeKey = activeScopeKey,
+                limit = if (mode == GameMode.RANKED_ENDLESS) null else 10
+            )
             _state.value = GameState(
                 mode = mode,
                 questions = deck,
@@ -157,6 +161,7 @@ class GameViewModel(
         if (index in currentState.eliminatedOptionIndices) return
 
         val question = currentState.questions.getOrNull(currentState.current) ?: return
+        seenTracker.markSeen(activeScopeKey, question.id)
         val isCorrect = index == question.correctIndex
         val newScore = if (isCorrect) currentState.score + 10 else currentState.score
         val newCorrectCount = if (isCorrect) currentState.correctCount + 1 else currentState.correctCount
@@ -258,12 +263,13 @@ class GameViewModel(
             repo: GameRepository,
             category: String? = null,
             mode: GameMode = GameMode.CLASSIC,
-            playerXp: Int = 0
+            playerXp: Int = 0,
+            seenTracker: SeenQuestionsTracker = InMemorySeenQuestionsTracker()
         ): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                    return GameViewModel(repo, category, mode, playerXp) as T
+                    return GameViewModel(repo, category, mode, playerXp, seenTracker) as T
                 }
             }
     }

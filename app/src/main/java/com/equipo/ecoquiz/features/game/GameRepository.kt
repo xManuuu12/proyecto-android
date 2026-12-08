@@ -100,103 +100,98 @@ class GameRepository(
         private val LOCAL_FALLBACK_QUESTIONS = listOf(
             Question(
                 id = "local-1",
-                text = "¿En qué contenedor se depositan las botellas de plástico y latas?",
-                options = listOf("Amarillo", "Azul", "Verde", "Orgánico"),
+                text = "¿En qué contenedor se depositan las botellas de plástico y las latas?",
+                options = listOf("Contenedor amarillo", "Contenedor azul", "Contenedor verde", "Contenedor marrón"),
                 correctIndex = 0,
                 category = "reciclaje",
-                explanation = "El contenedor amarillo reúne envases de plástico, latas y briks para facilitar su clasificación y reciclaje."
+                explanation = "El contenedor amarillo agrupa envases de plástico, latas y briks para facilitar su clasificación industrial."
             ),
             Question(
                 id = "local-2",
                 text = "¿Cuánto tiempo puede tardar en degradarse una botella de plástico PET?",
-                options = listOf("5 años", "50 años", "Más de 450 años", "10 años"),
+                options = listOf("Entre 5 y 10 años", "Alrededor de 50 años", "Más de 450 años", "Cerca de 100 años"),
                 correctIndex = 2,
                 category = "reciclaje",
-                explanation = "Una botella PET puede tardar más de 450 años en descomponerse y fragmentarse en microplásticos en el ambiente."
+                explanation = "Una botella PET tarda más de 450 años en descomponerse y suele fragmentarse en microplásticos persistentes."
             ),
             Question(
                 id = "local-3",
-                text = "¿Qué contenedor se usa para reciclar papel y cartón limpios?",
-                options = listOf("Verde", "Azul", "Amarillo", "Gris"),
+                text = "¿Qué contenedor corresponde al papel y cartón limpios y secos?",
+                options = listOf("Contenedor verde", "Contenedor azul", "Contenedor amarillo", "Contenedor gris"),
                 correctIndex = 1,
                 category = "reciclaje",
-                explanation = "El papel y el cartón limpios y secos van al contenedor azul para reciclarse en nuevas fibras y evitar talar árboles."
+                explanation = "El papel y el cartón limpios van al contenedor azul para convertirse en nuevas fibras de celulosa."
             ),
             Question(
                 id = "local-4",
-                text = "¿Cuál de las 3R tiene mayor impacto positivo para el planeta?",
-                options = listOf("Reciclar", "Reutilizar", "Reducir", "Reemplazar"),
+                text = "¿Cuál de las 3R clásicas genera el mayor ahorro ambiental desde el origen?",
+                options = listOf("Reciclar siempre", "Reutilizar envases", "Reducir el consumo", "Reemplazar modelos"),
                 correctIndex = 2,
                 category = "habitos",
-                explanation = "Reducir el consumo evita fabricar, transportar y desechar productos nuevos, generando el mayor ahorro ambiental."
+                explanation = "Reducir evita extraer materias primas, fabricar, transportar y gestionar residuos desde el primer momento."
             ),
             Question(
                 id = "local-5",
-                text = "¿Dónde se deben desechar las pilas y baterías usadas?",
-                options = listOf(
-                    "Basura común",
-                    "Contenedor amarillo",
-                    "Punto limpio o centro de acopio",
-                    "Contenedor verde"
-                ),
-                correctIndex = 2,
+                text = "¿Dónde se deben llevar las pilas y baterías domésticas agotadas?",
+                options = listOf("A la basura general", "Al contenedor amarillo", "Al contenedor verde", "A un punto limpio"),
+                correctIndex = 3,
                 category = "reciclaje",
-                explanation = "Las pilas contienen metales pesados tóxicos; llevarlas a un punto limpio evita contaminar suelos y mantos acuíferos."
+                explanation = "Las pilas contienen metales pesados tóxicos; los puntos limpios evitan que contaminen suelos y acuíferos."
             ),
             Question(
                 id = "local-6",
-                text = "¿Qué porcentaje aproximado de energía se ahorra al reciclar aluminio frente a fabricarlo nuevo?",
-                options = listOf("10%", "35%", "60%", "95%"),
+                text = "¿Qué porcentaje aproximado de energía se ahorra al reciclar aluminio frente a producirlo nuevo?",
+                options = listOf("Cerca del 10%", "Cerca del 35%", "Cerca del 60%", "Cerca del 95%"),
                 correctIndex = 3,
                 category = "energia",
-                explanation = "Reciclar aluminio ahorra hasta un 95% de la energía necesaria para extraerlo y refinarlo desde la bauxita."
+                explanation = "Fundir aluminio reciclado requiere solo alrededor del 5% de la energía necesaria para extraerlo de la bauxita."
             ),
             Question(
                 id = "local-7",
-                text = "¿Qué debemos hacer con el aceite de cocina usado?",
+                text = "¿Qué se debe hacer con el aceite de cocina usado una vez frío?",
                 options = listOf(
-                    "Tirarlo por el fregadero",
-                    "Guardarlo en una botella y llevarlo a un punto limpio",
-                    "Mezclarlo con agua caliente",
-                    "Echarlo en las plantas"
+                    "Llevarlo en botella a acopio",
+                    "Verterlo por el fregadero",
+                    "Mezclarlo con agua tibia",
+                    "Regarlo sobre las macetas"
                 ),
-                correctIndex = 1,
+                correctIndex = 0,
                 category = "reciclaje",
-                explanation = "Almacenar el aceite frío en una botella cerrada y llevarlo a acopio evita obstruir tuberías y permite producir biodiésel."
+                explanation = "Almacenar el aceite frío en una botella cerrada y entregarlo en acopio evita obstrucciones y produce biodiésel."
             ),
             Question(
                 id = "local-8",
-                text = "¿Qué material se puede reciclar infinitas veces sin perder calidad?",
-                options = listOf("Papel", "Vidrio", "Plástico PET", "Cartón"),
+                text = "¿Qué material puede reciclarse infinitas veces sin perder pureza ni resistencia?",
+                options = listOf("Papel periódico", "Envases de vidrio", "Plástico PET", "Cartón corrugado"),
                 correctIndex = 1,
                 category = "reciclaje",
-                explanation = "El vidrio es 100% reciclable y conserva intactas sus propiedades físicas aunque se funda infinitas veces."
+                explanation = "El vidrio fundido mantiene intactas sus propiedades físicas y puede reciclarse de manera indefinida."
             ),
             Question(
                 id = "local-9",
-                text = "¿Qué acción reduce más el consumo eléctrico en casa?",
+                text = "¿Qué acción doméstica reduce de forma más directa el gasto eléctrico en iluminación?",
                 options = listOf(
-                    "Dejar cargadores enchufados",
-                    "Usar focos LED y desconectar equipos en standby",
-                    "Subir la calefacción",
-                    "Lavar con agua muy caliente"
+                    "Pintar techos de negro",
+                    "Cambiar focos a tecnología LED",
+                    "Dejar luces tenues todo el día",
+                    "Usar lámparas halógenas clásicas"
                 ),
                 correctIndex = 1,
                 category = "energia",
-                explanation = "Los focos LED consumen hasta 80% menos electricidad que los incandescentes y desconectar aparatos elimina el gasto oculto."
+                explanation = "Los focos LED consumen hasta 80% menos electricidad que los incandescentes y duran muchas más horas."
             ),
             Question(
                 id = "local-10",
-                text = "¿Qué es el compostaje?",
+                text = "¿Qué proceso describe correctamente al compostaje doméstico?",
                 options = listOf(
-                    "Quemar residuos orgánicos",
-                    "Transformar restos orgánicos en abono natural",
-                    "Compactar botellas de plástico",
-                    "Filtrar agua de lluvia"
+                    "Quemar restos vegetales secos",
+                    "Compactar envases plásticos",
+                    "Convertir orgánicos en abono",
+                    "Filtrar agua de lluvia urbana"
                 ),
-                correctIndex = 1,
+                correctIndex = 2,
                 category = "habitos",
-                explanation = "El compostaje descompone restos vegetales en abono rico en nutrientes y reduce las emisiones de metano en rellenos sanitarios."
+                explanation = "El compostaje transforma restos vegetales en abono fértil gracias a microorganismos y reduce basura en rellenos."
             )
         )
     }

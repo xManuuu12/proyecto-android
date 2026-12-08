@@ -1,0 +1,1082 @@
+[
+  {
+    "text": "¿En qué contenedor se depositan las botellas de plástico y las latas?",
+    "options": [
+      "Contenedor amarillo",
+      "Contenedor azul",
+      "Contenedor verde",
+      "Contenedor marrón"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "El contenedor amarillo agrupa envases de plástico, latas y briks para facilitar su clasificación industrial."
+  },
+  {
+    "text": "¿Cuánto tiempo puede tardar en degradarse una botella de plástico PET?",
+    "options": [
+      "Entre 5 y 10 años",
+      "Más de 450 años",
+      "Alrededor de 50 años",
+      "Cerca de 100 años"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Una botella PET tarda más de 450 años en descomponerse y suele fragmentarse en microplásticos persistentes."
+  },
+  {
+    "text": "¿Qué contenedor corresponde al papel y cartón limpios y secos?",
+    "options": [
+      "Contenedor verde",
+      "Contenedor amarillo",
+      "Contenedor azul",
+      "Contenedor gris"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "El papel y el cartón limpios van al contenedor azul para convertirse en nuevas fibras de celulosa."
+  },
+  {
+    "text": "¿Dónde se deben llevar las pilas y baterías domésticas agotadas?",
+    "options": [
+      "A la basura general",
+      "Al contenedor amarillo",
+      "Al contenedor verde",
+      "A un punto limpio"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "Las pilas contienen metales pesados tóxicos; los puntos limpios evitan que contaminen suelos y acuíferos."
+  },
+  {
+    "text": "¿Qué material puede reciclarse infinitas veces sin perder pureza ni resistencia?",
+    "options": [
+      "Envases de vidrio",
+      "Papel periódico",
+      "Plástico PET",
+      "Cartón corrugado"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "El vidrio fundido mantiene intactas sus propiedades físicas y puede reciclarse de manera indefinida."
+  },
+  {
+    "text": "¿Qué se debe hacer con el aceite de cocina usado una vez frío?",
+    "options": [
+      "Verterlo por el fregadero",
+      "Llevarlo en botella a acopio",
+      "Mezclarlo con agua tibia",
+      "Regarlo sobre las macetas"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Almacenar el aceite frío en una botella cerrada y entregarlo en acopio evita obstrucciones y produce biodiésel."
+  },
+  {
+    "text": "¿Qué contenedor está destinado a botellas y frascos de vidrio?",
+    "options": [
+      "Contenedor azul",
+      "Contenedor amarillo",
+      "Contenedor verde",
+      "Contenedor marrón"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "El contenedor verde recibe envases de vidrio como botellas y tarros, preferiblemente sin tapas metálicas."
+  },
+  {
+    "text": "¿Se puede reciclar en el contenedor azul una caja de pizza muy grasosa?",
+    "options": [
+      "Sí, si se aplasta antes",
+      "Solo si se lava con jabón",
+      "Sí, si es de cartón grueso",
+      "No, la grasa arruina la fibra"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "La grasa impide separar las fibras de celulosa en la planta papelera; solo se recicla la tapa limpia."
+  },
+  {
+    "text": "¿Dónde deben desecharse los medicamentos caducados o sobrantes?",
+    "options": [
+      "En puntos de farmacias",
+      "En la bolsa de orgánicos",
+      "Por el desagüe del baño",
+      "En el contenedor amarillo"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "Las farmacias cuentan con contenedores seguros para destruir fármacos sin contaminar ríos ni suelos."
+  },
+  {
+    "text": "¿Por qué conviene enjuagar suavemente los envases antes de reciclarlos?",
+    "options": [
+      "Para aumentar su peso total",
+      "Para evitar contaminación del lote",
+      "Para ablandar el plástico duro",
+      "Para cambiar el color del envase"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Quitar restos de comida previene olores y evita que se rechacen lotes enteros de material reciclable."
+  },
+  {
+    "text": "¿Qué significan las siglas RAEE en la gestión de residuos?",
+    "options": [
+      "Restos agrícolas estacionales",
+      "Reciclaje de aguas embotelladas",
+      "Residuos eléctricos y electrónicos",
+      "Residuos de aluminio escolar"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "Los RAEE abarcan teléfonos, cables y electrodomésticos con metales recuperables y sustancias peligrosas."
+  },
+  {
+    "text": "¿Qué es lo más adecuado hacer con las tapas plásticas de las botellas?",
+    "options": [
+      "Arrojarlas con los orgánicos",
+      "Depositarlas con vidrio verde",
+      "Incinerarlas en espacios abiertos",
+      "Reciclarlas en plástico o acopio"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "Las tapas suelen fabricarse con polipropileno de alta calidad, ideal para reciclaje o campañas solidarias."
+  },
+  {
+    "text": "¿Cuánto tarda una lata de aluminio abandonada en descomponerse en la naturaleza?",
+    "options": [
+      "Entre 200 y 500 años",
+      "Alrededor de 10 años",
+      "Entre 6 y 12 meses",
+      "Menos de 30 años"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "Una lata abandonada dura siglos, pero reciclada puede volver al mercado como lata nueva en unos 60 días."
+  },
+  {
+    "text": "¿Dónde se depositan los envases Tetra Pak de leche o jugo?",
+    "options": [
+      "Contenedor verde",
+      "Contenedor amarillo",
+      "Contenedor marrón",
+      "Contenedor de vidrio"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Los envases Tetra Pak combinan cartón, plástico y aluminio, por lo que se separan junto con los envases."
+  },
+  {
+    "text": "¿Qué número de código de reciclaje identifica al plástico PET de las botellas de agua?",
+    "options": [
+      "Código número 5",
+      "Código número 3",
+      "Código número 1",
+      "Código número 7"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "El triángulo con el número 1 identifica al polietileno tereftalato (PET), uno de los plásticos más reciclados."
+  },
+  {
+    "text": "¿Por qué los vasos de cristal y espejos rotos NO van al contenedor verde de vidrio?",
+    "options": [
+      "Porque pesan demasiado",
+      "Porque solo son reciclables enteros",
+      "Porque flotan en el agua",
+      "Porque tienen otra composición"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "El cristal de vasos y espejos contiene óxidos que alteran el punto de fusión y estropean el vidrio de envases."
+  },
+  {
+    "text": "¿Qué es el 'suprarreciclaje' o upcycling?",
+    "options": [
+      "Dar mayor valor a un residuo",
+      "Triturar vidrio para arena",
+      "Exportar basura a otro país",
+      "Compactar latas en bloques"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "El upcycling transforma objetos desechados en piezas nuevas de igual o mayor utilidad y valor creativo."
+  },
+  {
+    "text": "¿Por qué los recibos de papel térmico no deben mezclarse con papel reciclable?",
+    "options": [
+      "Porque son demasiado pequeños",
+      "Porque llevan recubrimiento químico",
+      "Porque contienen fibras de algodón",
+      "Porque absorben mucha humedad"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Muchos recibos térmicos contienen compuestos químicos como bisfenoles que contaminan la pasta de papel reciclado."
+  },
+  {
+    "text": "¿Cuántas veces aproximadas pueden reciclarse las fibras de papel antes de degradarse?",
+    "options": [
+      "Solo una sola vez",
+      "Hasta 50 veces seguidas",
+      "Entre 5 y 7 veces",
+      "De manera infinita"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "En cada ciclo las fibras de celulosa se acortan; suelen reutilizarse entre 5 y 7 veces antes de perder fuerza."
+  },
+  {
+    "text": "¿Qué metal valioso se recupera frecuentemente al reciclar placas de teléfonos móviles?",
+    "options": [
+      "Calcio mineral",
+      "Mercurio líquido",
+      "Sodio puro",
+      "Oro y cobre"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "La minería urbana recupera oro, plata, cobre y paladio de los circuitos electrónicos con mucho menor impacto."
+  },
+  {
+    "text": "¿Cuál de estos plásticos suele identificarse con el código 2 (HDPE) en envases de detergente?",
+    "options": [
+      "Polietileno alta densidad",
+      "Poliestireno expandido",
+      "Policloruro de vinilo",
+      "Policarbonato rígido"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "El HDPE (código 2) es resistente y ampliamente reciclado para fabricar tuberías, mobiliario urbano y botellas."
+  },
+  {
+    "text": "¿Qué ocurre con las bolsas plásticas delgadas cuando entran a máquinas clasificadoras estándar?",
+    "options": [
+      "Se disuelven con el agua",
+      "Atascan los rodillos mecánicos",
+      "Se separan automáticamente",
+      "Se convierten en composta"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "Las películas plásticas flexibles se enredan en engranajes y cintas, obligando a detener las plantas de reciclaje."
+  },
+  {
+    "text": "¿Qué tipo de residuo se transforma en biogás y fertilizante en una planta de compostaje industrial?",
+    "options": [
+      "Vidrio triturado",
+      "Chatarra ferrosa",
+      "Materia orgánica",
+      "Espuma de poliuretano"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "La fracción orgánica produce compost rico en nutrientes y biogás renovable mediante digestión anaeróbica."
+  },
+  {
+    "text": "¿Qué diferencia principal existe entre reciclaje mecánico y reciclaje químico de plásticos?",
+    "options": [
+      "El mecánico crea nuevos átomos",
+      "El mecánico quema el plástico",
+      "El químico usa solo agua fría",
+      "El químico descompone moléculas"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "El reciclaje mecánico lava y tritura el plástico; el químico rompe sus polímeros para obtener materias primas base."
+  },
+  {
+    "text": "¿Por qué las colillas de cigarro son uno de los residuos más problemáticos en playas?",
+    "options": [
+      "Porque liberan toxinas y plástico",
+      "Porque se pudren en horas",
+      "Porque atraen demasiada arena",
+      "Porque flotan solo en agua dulce"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "Los filtros están hechos de acetato de celulosa (plástico) y liberan nicotina y metales pesados al agua."
+  },
+  {
+    "text": "¿Qué material es el más reciclado por peso a nivel mundial en la industria?",
+    "options": [
+      "Plástico flexible",
+      "Acero estructural",
+      "Caucho sintético",
+      "Porcelana blanca"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "El acero se separa fácilmente con imanes y se funde una y otra vez sin perder sus propiedades estructurales."
+  },
+  {
+    "text": "¿Dónde deben entregarse los focos fluorescentes y lámparas de bajo consumo fundidos?",
+    "options": [
+      "En el contenedor de vidrio",
+      "En la basura doméstica",
+      "En un punto de acopio",
+      "En el contenedor azul"
+    ],
+    "correctIndex": 2,
+    "category": "reciclaje",
+    "explanation": "Las lámparas fluorescentes contienen pequeñas cantidades de mercurio y requieren manejo especial en acopio."
+  },
+  {
+    "text": "¿Qué es el 'downcycling' o infrarreciclaje?",
+    "options": [
+      "Separar basura por colores",
+      "Enterrar residuos en rellenos",
+      "Vender envases retornables",
+      "Reciclar en un producto inferior"
+    ],
+    "correctIndex": 3,
+    "category": "reciclaje",
+    "explanation": "Ocurre cuando un material pierde calidad al reciclarse y solo sirve para productos de menor exigencia técnica."
+  },
+  {
+    "text": "¿Cuál es la principal ventaja de los envases de vidrio retornables frente a los desechables?",
+    "options": [
+      "Se lavan y reutilizan",
+      "Son mucho más livianos",
+      "No necesitan tapas seguras",
+      "Se degradan en pocos días"
+    ],
+    "correctIndex": 0,
+    "category": "reciclaje",
+    "explanation": "Una botella retornable puede reutilizarse decenas de veces con solo lavado, evitando la energía de fundición."
+  },
+  {
+    "text": "¿Qué debe hacerse con las llantas usadas para evitar plagas y contaminación?",
+    "options": [
+      "Quemarlas lejos de casas",
+      "Llevarlas a reciclaje de caucho",
+      "Dejarlas en terrenos baldíos",
+      "Cortarlas para abono verde"
+    ],
+    "correctIndex": 1,
+    "category": "reciclaje",
+    "explanation": "El caucho reciclado se aprovecha en pavimentos, canchas y suelas, y evita criaderos de mosquitos."
+  },
+  {
+    "text": "¿Qué porcentaje aproximado de energía se ahorra al reciclar aluminio frente a producirlo nuevo?",
+    "options": [
+      "Cerca del 10%",
+      "Cerca del 35%",
+      "Cerca del 95%",
+      "Cerca del 60%"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Fundir aluminio reciclado requiere solo alrededor del 5% de la energía necesaria para extraerlo de la bauxita."
+  },
+  {
+    "text": "¿Qué acción doméstica reduce de forma más directa el gasto eléctrico en iluminación?",
+    "options": [
+      "Pintar techos de negro",
+      "Usar lámparas halógenas clásicas",
+      "Dejar luces tenues todo el día",
+      "Cambiar focos a tecnología LED"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "Los focos LED consumen hasta 80% menos electricidad que los incandescentes y duran muchas más horas."
+  },
+  {
+    "text": "¿Cuántos litros de agua puede contaminar un solo litro de aceite de cocina vertido al drenaje?",
+    "options": [
+      "Hasta 1,000 litros",
+      "Unos 100 litros",
+      "Unos 10 litros",
+      "Menos de 5 litros"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "El aceite forma una película que impide el intercambio de oxígeno y contamina hasta 1,000 litros de agua."
+  },
+  {
+    "text": "¿Qué mide exactamente la huella de carbono de una persona o producto?",
+    "options": [
+      "Los árboles de una región",
+      "Las emisiones de gases GEI",
+      "El peso de residuos sólidos",
+      "La temperatura de una ciudad"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "Cuantifica los gases de efecto invernadero (expresados en CO2 equivalente) emitidos durante su ciclo de vida."
+  },
+  {
+    "text": "¿Qué hábito en el baño ahorra más agua y energía para calentarla?",
+    "options": [
+      "Abrir la llave al cepillarse",
+      "Llenar la tina diariamente",
+      "Ducharse en 5 minutos",
+      "Usar agua casi hirviendo"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Reducir una ducha de 15 a 5 minutos ahorra más de 100 litros de agua y disminuye el consumo del calentador."
+  },
+  {
+    "text": "¿Cuál de las siguientes fuentes se clasifica como energía renovable?",
+    "options": [
+      "Carbón mineral",
+      "Petróleo crudo",
+      "Gas natural",
+      "Energía solar"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "La energía solar se renueva continuamente y genera electricidad sin combustión directa de combustibles fósiles."
+  },
+  {
+    "text": "¿A qué se le llama 'consumo fantasma' de electricidad en el hogar?",
+    "options": [
+      "Gasto de equipos en espera",
+      "Pérdida por rayos nocturnos",
+      "Electricidad de paneles solares",
+      "Variaciones de voltaje urbano"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "Los dispositivos conectados en modo standby pueden sumar hasta un 10% del recibo eléctrico mensual."
+  },
+  {
+    "text": "¿De dónde obtiene su calor la energía geotérmica?",
+    "options": [
+      "De las mareas oceánicas",
+      "Del interior de la Tierra",
+      "De los vientos de altura",
+      "De la quema de carbón"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "La energía geotérmica aprovecha el calor natural almacenado bajo la corteza terrestre para electricidad y calefacción."
+  },
+  {
+    "text": "¿Qué gas de efecto invernadero tiene un potencial de calentamiento muy superior al CO2 a corto plazo?",
+    "options": [
+      "Oxígeno molecular",
+      "Nitrógeno atmosférico",
+      "Gas metano (CH4)",
+      "Argón noble"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "El metano permanece menos tiempo que el CO2, pero atrapa decenas de veces más calor durante sus primeras décadas."
+  },
+  {
+    "text": "¿Qué dispositivo doméstico suele consumir más electricidad en un hogar promedio?",
+    "options": [
+      "El cargador de celular",
+      "El router de internet",
+      "La licuadora de cocina",
+      "La climatización o nevera"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "El refrigerador (activo 24/7) y los sistemas de aire acondicionado o calefacción lideran el consumo residencial."
+  },
+  {
+    "text": "¿Qué función cumple el efecto invernadero natural en la Tierra?",
+    "options": [
+      "Mantiene el planeta habitable",
+      "Destruye la capa de ozono",
+      "Bloquea toda la luz solar",
+      "Detiene las corrientes marinas"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "Sin el efecto invernadero natural la Tierra estaría congelada; el problema actual es su intensificación por emisiones humanas."
+  },
+  {
+    "text": "¿Qué aprovecha una central mareomotriz para generar electricidad?",
+    "options": [
+      "El calor de los volcanes",
+      "El ascenso de las mareas",
+      "La radiación ultravioleta",
+      "La combustión de residuos"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "Las centrales mareomotrices transforman el movimiento predecible de las mareas oceánicas en energía eléctrica."
+  },
+  {
+    "text": "¿Por qué conviene abrir la puerta del refrigerador el menor tiempo posible?",
+    "options": [
+      "Para no desgastar la luz",
+      "Para proteger el sello de goma",
+      "Para evitar pérdida de frío",
+      "Para enfriar más rápido la cocina"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Cada apertura deja entrar aire cálido y obliga al compresor a trabajar más tiempo consumiendo electricidad extra."
+  },
+  {
+    "text": "¿Qué efecto produce el fenómeno de 'isla de calor' en grandes ciudades?",
+    "options": [
+      "Enfría los centros urbanos",
+      "Reduce el uso de refrigeración",
+      "Elimina la contaminación aérea",
+      "Eleva la temperatura urbana"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "El asfalto y el concreto absorben calor solar y elevan la temperatura urbana frente a las zonas rurales arboladas."
+  },
+  {
+    "text": "¿Qué significa el término 'albedo' en ciencias del clima?",
+    "options": [
+      "Fracción de luz solar reflejada",
+      "Energía generada por el viento",
+      "Profundidad media del océano",
+      "Cantidad de lluvia anual total"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "Superficies claras como nieve y hielo tienen alto albedo y reflejan radiación solar, ayudando a enfriar el planeta."
+  },
+  {
+    "text": "¿Cuál es la causa principal de la acidificación de los océanos?",
+    "options": [
+      "El exceso de sal marina",
+      "La absorción de CO2 atmosférico",
+      "El derretimiento de ríos dulces",
+      "El tránsito de embarcaciones"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "Los océanos absorben cerca de un cuarto del CO2 emitido, formando ácido carbónico que daña corales y moluscos."
+  },
+  {
+    "text": "¿Qué diferencia clave existe entre el calentamiento global y el agotamiento de la capa de ozono?",
+    "options": [
+      "Son exactamente lo mismo",
+      "El ozono causa todas las lluvias",
+      "Tienen causas químicas distintas",
+      "Solo ocurren en el ecuador"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "El calentamiento proviene principalmente de gases GEI (CO2, metano); el daño al ozono vino de sustancias como los CFC."
+  },
+  {
+    "text": "¿Qué práctica mejora más la eficiencia al lavar ropa en lavadora?",
+    "options": [
+      "Lavar con agua muy caliente",
+      "Usar secadora eléctrica siempre",
+      "Hacer ciclos cortos con media carga",
+      "Lavar cargas completas en frío"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "Cerca del 80% de la energía de una lavadora se gasta en calentar agua; lavar en frío y con carga llena ahorra mucho."
+  },
+  {
+    "text": "¿Qué es la biomasa como fuente energética?",
+    "options": [
+      "Energía de materia orgánica",
+      "Energía de minerales metálicos",
+      "Energía de fisión nuclear",
+      "Energía de vientos marinos"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "La biomasa aprovecha restos forestales, agrícolas o biogás orgánico para producir calor o electricidad renovable."
+  },
+  {
+    "text": "¿Cuál es la temperatura recomendada en el aire acondicionado en verano para ahorrar energía?",
+    "options": [
+      "Entre 16 °C y 18 °C",
+      "Entre 24 °C y 26 °C",
+      "Menos de 15 °C fijos",
+      "Exactamente 20 °C siempre"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "Cada grado por debajo de 24 °C puede incrementar el consumo eléctrico del aire acondicionado entre un 6% y 8%."
+  },
+  {
+    "text": "¿Por qué el aislamiento térmico en techos y ventanas reduce las emisiones de una vivienda?",
+    "options": [
+      "Porque bloquea la señal móvil",
+      "Porque genera electricidad sola",
+      "Porque reduce climatización",
+      "Porque aumenta la humedad interna"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Un buen aislamiento conserva el calor en invierno y el fresco en verano, disminuyendo el uso de calefacción y clima."
+  },
+  {
+    "text": "¿Qué tecnología convierte directamente la luz del sol en corriente eléctrica?",
+    "options": [
+      "Turbinas hidráulicas",
+      "Alternadores térmicos",
+      "Calderas de vapor fósil",
+      "Celdas fotovoltaicas"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "Las celdas fotovoltaicas de silicio liberan electrones al recibir fotones solares, generando electricidad limpia."
+  },
+  {
+    "text": "¿Qué significa que un electrodoméstico tenga la mejor calificación en su etiqueta energética?",
+    "options": [
+      "Que consume menos electricidad",
+      "Que pesa menos que otros",
+      "Que funciona sin enchufarse",
+      "Que incluye garantía vitalicia"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "Las etiquetas de eficiencia comparan el consumo eléctrico para realizar la misma función, ayudando a elegir mejor."
+  },
+  {
+    "text": "¿Cómo ayuda cocinar con las ollas tapadas al ahorro de energía?",
+    "options": [
+      "Cambia el sabor del caldo",
+      "Conserva el calor y cocina antes",
+      "Aumenta la presión atmosférica",
+      "Evita lavar la olla después"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "Tapar la olla retiene el calor y reduce hasta un 25% el gas o electricidad necesarios para hervir alimentos."
+  },
+  {
+    "text": "¿Por qué los techos pintados de blanco ayudan a enfriar edificios en zonas cálidas?",
+    "options": [
+      "Porque pesan menos por metro",
+      "Porque absorben más lluvia",
+      "Porque reflejan radiación solar",
+      "Porque impiden el viento lateral"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Los 'techos fríos' reflejan gran parte de la luz solar, reduciendo la temperatura interior y el uso de aire acondicionado."
+  },
+  {
+    "text": "¿Qué caracteriza a una bomba de calor moderna frente a una resistencia eléctrica tradicional?",
+    "options": [
+      "Quema gas propano interno",
+      "Consume el triple de energía",
+      "Solo funciona en climas secos",
+      "Mueve calor con mayor eficiencia"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "Una bomba de calor transfiere calor en lugar de generarlo por resistencia, logrando entre 3 y 4 veces más eficiencia."
+  },
+  {
+    "text": "¿Qué es la 'energía eólica marina' (offshore)?",
+    "options": [
+      "Aerogeneradores en el mar",
+      "Paneles flotantes en ríos",
+      "Represas en puertos urbanos",
+      "Calderas instaladas en barcos"
+    ],
+    "correctIndex": 0,
+    "category": "energia",
+    "explanation": "En el mar los vientos son más constantes y fuertes, permitiendo que los aerogeneradores produzcan más electricidad."
+  },
+  {
+    "text": "¿Qué función cumplen las baterías a escala de red junto a plantas solares y eólicas?",
+    "options": [
+      "Aumentan la velocidad del viento",
+      "Almacenan excedentes renovables",
+      "Reemplazan todos los cables",
+      "Enfrían los paneles solares"
+    ],
+    "correctIndex": 1,
+    "category": "energia",
+    "explanation": "El almacenamiento en baterías guarda electricidad limpia cuando sobra sol o viento y la entrega durante picos nocturnos."
+  },
+  {
+    "text": "¿Qué práctica al conducir reduce de forma notable el consumo de combustible?",
+    "options": [
+      "Acelerar brusco en semáforos",
+      "Conducir con llantas bajas",
+      "Mantener velocidad constante",
+      "Dejar el motor encendido parado"
+    ],
+    "correctIndex": 2,
+    "category": "energia",
+    "explanation": "Una conducción suave con presión correcta en las llantas puede disminuir el consumo de combustible entre 10% y 20%."
+  },
+  {
+    "text": "¿Qué gas libera principalmente la descomposición sin oxígeno de residuos orgánicos en rellenos?",
+    "options": [
+      "Oxígeno puro",
+      "Helio atmosférico",
+      "Vapor de neón",
+      "Gas metano"
+    ],
+    "correctIndex": 3,
+    "category": "energia",
+    "explanation": "Sin oxígeno los restos orgánicos fermentan produciendo metano; compostarlos evita gran parte de esas emisiones."
+  },
+  {
+    "text": "¿Cuál de las 3R clásicas genera el mayor ahorro ambiental desde el origen?",
+    "options": [
+      "Reducir el consumo",
+      "Reutilizar envases",
+      "Reciclar siempre",
+      "Reemplazar modelos"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Reducir evita extraer materias primas, fabricar, transportar y gestionar residuos desde el primer momento."
+  },
+  {
+    "text": "¿Qué proceso describe correctamente al compostaje doméstico?",
+    "options": [
+      "Quemar restos vegetales secos",
+      "Convertir orgánicos en abono",
+      "Compactar envases plásticos",
+      "Filtrar agua de lluvia urbana"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "El compostaje transforma restos vegetales en abono fértil gracias a microorganismos y reduce basura en rellenos."
+  },
+  {
+    "text": "¿Qué forma de transporte urbano tiene la menor huella de carbono por kilómetro?",
+    "options": [
+      "Automóvil particular",
+      "Motocicleta urbana",
+      "Caminar o bicicleta",
+      "Camioneta híbrida"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Caminar y usar bicicleta generan cero emisiones directas, alivian el tráfico y mejoran la salud cardiovascular."
+  },
+  {
+    "text": "¿Qué opción de bolsa resulta más sostenible para compras frecuentes?",
+    "options": [
+      "Bolsa plástica desechable",
+      "Bolsa térmica desechable",
+      "Doble bolsa de polietileno",
+      "Bolsa de tela reutilizable"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Reutilizar una misma bolsa resistente durante años sustituye cientos de bolsas plásticas de un solo uso."
+  },
+  {
+    "text": "¿Qué material NO debe agregarse a una compostera doméstica?",
+    "options": [
+      "Plásticos y metales",
+      "Posos de café",
+      "Cáscaras de fruta",
+      "Hojas secas limpias"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Los plásticos y metales no se biodegradan y contaminan el compost; solo deben agregarse restos orgánicos aptos."
+  },
+  {
+    "text": "¿En qué se basa principalmente la economía circular?",
+    "options": [
+      "En comprar y desechar rápido",
+      "En extender la vida de recursos",
+      "En vender solo por catálogo",
+      "En exportar desechos urbanos"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "La economía circular diseña productos duraderos, reparables y reciclables para mantener los materiales en uso."
+  },
+  {
+    "text": "¿Por qué conviene preferir frutas y verduras locales de temporada?",
+    "options": [
+      "Siempre llegan congeladas",
+      "Traen más empaque plástico",
+      "Requieren menos transporte",
+      "Necesitan más fertilizantes"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Los productos locales de temporada recorren menos distancia y requieren menos cámaras frigoríficas e invernaderos."
+  },
+  {
+    "text": "¿Cuál es la alternativa más sostenible para ropa en buen estado que ya no usas?",
+    "options": [
+      "Tirarla a la basura orgánica",
+      "Guardarla húmeda en bolsas",
+      "Quemarla en espacio abierto",
+      "Donarla o intercambiarla"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Alargar la vida útil de cada prenda reduce la enorme huella hídrica y de carbono de la industria textil."
+  },
+  {
+    "text": "¿Qué ventaja principal ofrecen los árboles nativos plantados en una ciudad?",
+    "options": [
+      "Dan sombra y apoyan fauna",
+      "Exigen riego constante diario",
+      "Elevan el calor del asfalto",
+      "Impiden el drenaje del suelo"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Los árboles nativos se adaptan al clima local, ahorran agua, dan sombra y sirven de refugio a polinizadores."
+  },
+  {
+    "text": "¿Qué proporción aproximada de los alimentos producidos en el mundo se pierde o desperdicia?",
+    "options": [
+      "Menos del 5%",
+      "Cerca de un tercio",
+      "Más del 85%",
+      "Exactamente el 10%"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "Según la FAO, alrededor de un tercio de los alimentos producidos globalmente termina desperdiciado cada año."
+  },
+  {
+    "text": "¿Qué significa el concepto de 'agua virtual' o huella hídrica de un producto?",
+    "options": [
+      "Agua vendida por internet",
+      "Agua contenida en las nubes",
+      "Agua usada en su producción",
+      "Agua filtrada en laboratorios"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Incluye toda el agua empleada en cultivar, fabricar y transportar un bien, como los miles de litros de unos jeans."
+  },
+  {
+    "text": "¿Por qué son esenciales las abejas y otros polinizadores para la alimentación humana?",
+    "options": [
+      "Porque fertilizan el océano",
+      "Porque eliminan el plástico",
+      "Porque producen oxígeno puro",
+      "Porque permiten muchos cultivos"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Gran parte de las frutas, verduras y semillas que consumimos dependen directamente de la polinización animal."
+  },
+  {
+    "text": "¿Qué ecosistema costero almacena enormes cantidades de 'carbono azul' y protege de tormentas?",
+    "options": [
+      "Bosques de manglar",
+      "Desiertos de dunas",
+      "Campos de grava seca",
+      "Tundras de montaña"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Los manglares capturan carbono a tasas muy altas en sus suelos y actúan como barrera natural contra marejadas."
+  },
+  {
+    "text": "¿Qué describe el término 'obsolescencia programada'?",
+    "options": [
+      "Garantía extendida gratuita",
+      "Vida útil acortada a propósito",
+      "Reparación comunitaria libre",
+      "Reciclaje obligatorio anual"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "Consiste en diseñar productos para fallar o quedar obsoletos antes de tiempo, multiplicando los residuos electrónicos."
+  },
+  {
+    "text": "¿Qué hábito en el supermercado ayuda más a evitar el desperdicio de comida en casa?",
+    "options": [
+      "Comprar siempre al azar",
+      "Elegir solo paquetes gigantes",
+      "Planificar con lista previa",
+      "Ignorar fechas de consumo"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Revisar la despensa y comprar con lista evita compras impulsivas que terminan caducando en el refrigerador."
+  },
+  {
+    "text": "¿Cuál es la mejor hora del día para regar plantas y jardines ahorrando agua?",
+    "options": [
+      "Al mediodía con sol fuerte",
+      "A las dos de la tarde",
+      "Justo después de llover",
+      "Temprano o al atardecer"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Regar al amanecer o al anochecer minimiza la evaporación y permite que las raíces aprovechen mejor la humedad."
+  },
+  {
+    "text": "¿Qué es la 'moda rápida' (fast fashion) y por qué preocupa ambientalmente?",
+    "options": [
+      "Producción masiva desechable",
+      "Ropa deportiva muy ligera",
+      "Tejido artesanal de lino",
+      "Alquiler de trajes formales"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "La moda rápida fomenta ciclos de consumo acelerado con alto uso de agua, tintes químicos y microfibras plásticas."
+  },
+  {
+    "text": "¿Qué función cumplen las lombrices rojas en la vermicomposta?",
+    "options": [
+      "Secan por completo la tierra",
+      "Aceleran el humus nutritivo",
+      "Consumen bolsas de plástico",
+      "Eliminan toda la humedad"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "Las lombrices digieren restos orgánicos y producen humus de lombriz, un fertilizante natural de altísima calidad."
+  },
+  {
+    "text": "¿Por qué las especies invasoras amenazan la biodiversidad de un ecosistema?",
+    "options": [
+      "Porque nunca se reproducen",
+      "Porque purifican los suelos",
+      "Porque desplazan fauna nativa",
+      "Porque dependen de zoológicos"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Al carecer de depredadores locales, las especies invasoras compiten y desplazan a plantas y animales autóctonos."
+  },
+  {
+    "text": "¿Qué es el 'derecho a reparar' promovido en políticas de sostenibilidad?",
+    "options": [
+      "Cambiar de celular cada año",
+      "Desarmar baterías en casa",
+      "Prohibir equipos usados",
+      "Facilitar repuestos y arreglos"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Impulsa diseños reparables y disponibilidad de piezas para alargar la vida de aparatos y frenar la basura electrónica."
+  },
+  {
+    "text": "¿Cuál es el beneficio directo de llevar un termo reutilizable en lugar de comprar agua embotellada?",
+    "options": [
+      "Evita cientos de botellas",
+      "Aumenta el uso de PET",
+      "Hace hervir el agua sola",
+      "Requiere más refrigeración"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Un termo reutilizable evita cientos de envases desechables al año y reduce costos y emisiones de transporte."
+  },
+  {
+    "text": "¿Qué diferencia hay entre fecha de 'consumo preferente' y 'caducidad' en alimentos?",
+    "options": [
+      "Caducidad es solo estética",
+      "Preferente indica calidad",
+      "Ambas obligan a tirar antes",
+      "Ninguna aplica a lácteos"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "Tras el consumo preferente un alimento suele seguir siendo seguro si huele y se ve bien; la caducidad sí es de seguridad."
+  },
+  {
+    "text": "¿Qué práctica agrícola protege la fertilidad del suelo y captura carbono de forma natural?",
+    "options": [
+      "Quema periódica de rastrojo",
+      "Monocultivo intensivo continuo",
+      "Rotación y cubiertas vegetales",
+      "Uso excesivo de químicos"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Rotar cultivos y mantener el suelo cubierto evita la erosión, retiene agua y fortalece la microbiota del terreno."
+  },
+  {
+    "text": "¿Qué impacto ambiental se reduce al incorporar más proteínas vegetales en la dieta semanal?",
+    "options": [
+      "El uso de luz solar directa",
+      "La disponibilidad de semillas",
+      "La polinización de flores",
+      "Las emisiones y uso de tierra"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Legumbres, granos y verduras requieren mucha menos tierra, agua y generan menos emisiones que la ganadería intensiva."
+  },
+  {
+    "text": "¿Por qué las microfibras de ropa sintética llegan con facilidad a ríos y mares?",
+    "options": [
+      "Porque se desprenden al lavar",
+      "Porque llueven desde nubes",
+      "Porque nacen en las algas",
+      "Porque salen del vidrio roto"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Lavar prendas de poliéster o nailon libera miles de microfibras plásticas; lavar en frío y con filtros reduce su liberación."
+  },
+  {
+    "text": "¿Qué acción sencilla en el hogar evita desperdiciar decenas de litros de agua potable al mes?",
+    "options": [
+      "Ignorar goteos pequeños",
+      "Reparar fugas de llaves",
+      "Regar la banqueta a chorro",
+      "Lavar autos con manguera"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "Una sola llave goteando puede desperdiciar más de 30 litros de agua al día si no se repara el empaque."
+  },
+  {
+    "text": "¿Qué papel cumplen los humedales naturales dentro del ciclo del agua?",
+    "options": [
+      "Secan los mantos freáticos",
+      "Aumentan la salinidad dulce",
+      "Filtran agua y frenan crecidas",
+      "Bloquean el paso de aves"
+    ],
+    "correctIndex": 2,
+    "category": "habitos",
+    "explanation": "Los humedales actúan como esponjas naturales: depuran contaminantes, recargan acuíferos y amortiguan inundaciones."
+  },
+  {
+    "text": "¿Qué se logra al practicar el 'consumo responsable' antes de comprar algo nuevo?",
+    "options": [
+      "Acumular más empaques",
+      "Renovar objetos cada mes",
+      "Comprar siempre lo más caro",
+      "Evaluar si realmente hace falta"
+    ],
+    "correctIndex": 3,
+    "category": "habitos",
+    "explanation": "Preguntarse si un producto es necesario, duradero y reparable frena el desperdicio y la sobreexplotación de recursos."
+  },
+  {
+    "text": "¿Cómo contribuye compartir auto o usar transporte público a las ciudades?",
+    "options": [
+      "Reduce emisiones por viajero",
+      "Multiplica los embotellamientos",
+      "Consume más asfalto diario",
+      "Incrementa el ruido urbano"
+    ],
+    "correctIndex": 0,
+    "category": "habitos",
+    "explanation": "Un autobús o tren reemplaza decenas de autos particulares, bajando la contaminación del aire y el tráfico."
+  },
+  {
+    "text": "¿Qué significa 'reforestar con especies nativas' frente a plantar una sola especie exótica?",
+    "options": [
+      "Impide el crecimiento de raíces",
+      "Crea un bosque más resiliente",
+      "Requiere pesticidas constantes",
+      "Elimina insectos polinizadores"
+    ],
+    "correctIndex": 1,
+    "category": "habitos",
+    "explanation": "La mezcla de especies nativas resiste mejor plagas y sequías, y sostiene redes completas de fauna silvestre."
+  }
+]
