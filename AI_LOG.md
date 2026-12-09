@@ -96,21 +96,37 @@ Este archivo documenta las sesiones reales de trabajo, prompts clave, decisiones
 
 ---
 
-## Checklist de ensayo para el demo (15 minutos)
+## Guía oficial de ensayo y presentación (5 min diapositivas + 15 min demo en vivo)
 
-1. **Preparación (2 minutos antes):**
-   - Abrir `https://ecoquiz-api.onrender.com/health` para despertar Render y confirmar `"database": "connected"` y `"rabbitmq": { "status": "connected" }`.
-   - Tener abierto `https://ecoquiz-api.onrender.com/api-docs` (Swagger) y el panel de **CloudAMQP → Queues → `game.finished`**.
-2. **Arquitectura y Backend (3 min):**
-   - Mostrar Swagger (`/api-docs`), los endpoints `/api/questions`, `/api/questions/import`, `/api/scores`, `/api/auth/google` y `/health`.
-   - Explicar Screaming Architecture en Android + separación Modo Clásico vs Modo Ranking Global.
-3. **Flujo principal en celular físico (5 min):**
-   - Iniciar sesión con **Google Sign-In** → mostrar Inicio (rango, racha diaria, tarjeta **Desafío Ranking Global** y categorías).
-   - Jugar en **Desafío Ranking Global (3 vidas)**: mostrar temporizador de 15s, sonidos + botón de silencio, tarjeta educativa **"¿Sabías que...?"**, comodín `50/50` / `Saltar`, pantalla de resultado con insignia + CO₂ + **Compartir** y animación de subida de nivel.
-   - Abrir **Ranking** (ver posición resaltada *"Tú"*, 1 fila por cuenta e insignia actualizada) y **Perfil** (ver avatares desbloqueables, estadísticas e historial guardado en Room).
-   - Mostrar en vivo el evento `game.finished` en los **Logs de Render** y en la gráfica de **CloudAMQP**.
-4. **Extras técnicos (3 min):**
-   - **Modo Offline (Room):** activar **Modo Avión**, jugar una partida completa (banner offline visible), comprobar que el historial en Perfil sigue disponible y que Ranking muestra mensaje limpio de red.
-   - **Idiomas ES/EN:** cambiar idioma del celular a Inglés y recorrer Inicio, Juego, Resultado, Ranking y Perfil confirmando traducción completa.
-   - **CI/CD y Vibecoding:** mostrar GitHub Actions en verde (38 tests backend + 61 tests Android) y este `AI_LOG.md`.
-5. **Cierre y preguntas (2 min).**
+### Checklist previo a la presentación (antes de iniciar)
+- [ ] **Código de vestimenta formal:** Confirmar que los 3 integrantes (`@xManuuu12`, `@LuisTovar13` y `@DSVALDETANO`) porten vestimenta formal conforme a la rúbrica oficial.
+- [ ] **Despertar Render (`/health`):** Abrir `https://ecoquiz-api.onrender.com/health` entre 2 y 5 minutos antes para evitar cold-start y confirmar `"database": "connected"` y `"rabbitmq": { "status": "connected" }`.
+- [ ] **Abrir Swagger (`/api-docs`) y CloudAMQP:** Tener listas en el navegador las pestañas de `https://ecoquiz-api.onrender.com/api-docs` y el panel de **CloudAMQP → Queues → `game.finished`** (sin mostrar variables de entorno, tokens ni URIs privadas en pantalla).
+- [ ] **Dispositivo físico y respaldo:** Confirmar el APK instalado en celular físico, audio/volumen probados, conexión estable para el flujo online y disponibilidad de **Modo Avión** para la prueba offline.
+
+### Bloque 1 – Diapositivas (máx. 5 minutos)
+
+1. **Problemática, propósito de EcoQuiz y modos de juego (~1.5 min) — `@LuisTovar13`**
+   - Contexto ambiental y objetivo educativo sobre reciclaje, energía y hábitos sostenibles.
+   - Diferenciación entre **Modo Clásico** (10 preguntas por categoría para ganar XP) y **Desafío Ranking Global** (infinito, 3 vidas, récord único por cuenta).
+2. **Arquitectura Android y experiencia de usuario (~2 min) — `@xManuuu12`**
+   - **Screaming Architecture** (`core/`, `features/auth`, `features/home`, `features/game`, `features/profile`, `features/ranking`), Jetpack Compose con sistema visual *Elya*, Google Sign-In y persistencia local con **Room v3**.
+3. **Infraestructura cloud, extras de rúbrica y calidad (~1.5 min) — `@DSVALDETANO`**
+   - Backend Node.js + Express en Render, **MongoDB Atlas** (90 preguntas balanceadas), colas asíncronas con **CloudAMQP / RabbitMQ**, **CI/CD** (38 tests backend + 61 tests Android), traducciones ES/EN y flujo de **Vibecoding** (`AGENTS.md` + `AI_LOG.md`).
+
+### Bloque 2 – Demo en Vivo (máx. 15 minutos)
+
+1. **Backend en vivo, Swagger y pruebas automatizadas (3 min) — `@DSVALDETANO`**
+   - Mostrar `/health` activo (`database` y `rabbitmq` conectados) y recorrer **Swagger (`/api-docs`)**: `/api/questions`, `/api/questions/import`, `/api/scores`, `/api/auth/google` y `/health`.
+   - Explicar la cobertura de pruebas en backend (`ecoquiz-api/test/`) y la alineación con los 115 puntos de la rúbrica oficial.
+2. **Flujo principal de la app en dispositivo físico (5 min) — `@xManuuu12`**
+   - Iniciar sesión con **Google Sign-In** (Credential Manager) y mostrar **Inicio** (`EcoRank`, racha diaria, tarjeta **Desafío Ranking Global** y categorías).
+   - Jugar en **Desafío Ranking Global (3 vidas)**: mostrar temporizador de 15s, sonidos + botón de silencio, comodines (`50/50` / `Saltar`), tarjeta educativa **"¿Sabías que...?"**, pantalla de resultado con insignia + CO₂ + **Compartir** y animación de subida de nivel.
+   - Abrir **Ranking** (Top 10, 1 fila por cuenta, posición resaltada *"Tú"* e insignia real) y **Perfil** (avatares desbloqueables, estadísticas e historial).
+3. **Colas de mensajes en vivo, Modo Offline (Room) e idiomas ES/EN (4 min) — `@LuisTovar13`**
+   - **CloudAMQP / RabbitMQ en tiempo real:** evidenciar la publicación y consumo del evento `game.finished` en los logs de Render y en la gráfica de **CloudAMQP**.
+   - **Modo Offline (Room v3):** activar **Modo Avión**, jugar una partida completa con el banner offline visible, comprobar que el historial en **Perfil** sigue disponible y que **Ranking** muestra un mensaje limpio de red.
+   - **Idiomas ES/EN:** cambiar el idioma del dispositivo a Inglés y recorrer Inicio, Juego, Resultado, Ranking y Perfil confirmando paridad completa (107/107 claves).
+4. **CI/CD, Vibecoding, cierre y preguntas del jurado (3 min) — `@xManuuu12`, `@LuisTovar13` y `@DSVALDETANO`**
+   - Mostrar GitHub Actions en verde (`Android CI` y `PR Title Check`) y este `AI_LOG.md`.
+   - Responder preguntas del jurado con participación activa de los 3 integrantes.
